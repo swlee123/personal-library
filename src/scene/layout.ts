@@ -1,21 +1,19 @@
 import { Euler, Vector3 } from 'three'
 import { minutesOf, topicsOn, type PlacedShelf, type Topic } from '../library'
+import room from './room.json'
 
-/** All sizes are in metres. The fire is on the back wall, at negative z. */
-export const ROOM = { halfWidth: 4.6, back: -4, front: 7.6, height: 4.4 }
-export const RACK = { width: 2.3, depth: 0.42, base: 0.72, shelfHeight: 0.84, board: 0.05, side: 0.07 }
+/** All sizes are in metres. scripts/build_room.py models the room from the same numbers. */
+export const ROOM = room
+export const { rack: RACK, window: WINDOW, fire: FIRE } = room
 export const RACK_TOP = RACK.base + RACK.shelfHeight * 3
+export const BOOK_FRONT = RACK.depth - 0.035
 
-const wallX = ROOM.halfWidth
 /** Racks fill these places in order, nearest the fire first. */
-export const RACK_SLOTS = [
-  { position: new Vector3(-2.86, 0, ROOM.back), rotation: 0 },
-  { position: new Vector3(2.86, 0, ROOM.back), rotation: 0 },
-  { position: new Vector3(-wallX, 0, -2.2), rotation: Math.PI / 2 },
-  { position: new Vector3(wallX, 0, -2.2), rotation: -Math.PI / 2 },
-  { position: new Vector3(-wallX, 0, 2.2), rotation: Math.PI / 2 },
-  { position: new Vector3(wallX, 0, 2.2), rotation: -Math.PI / 2 },
-]
+export const RACK_SLOTS = room.racks.map(({ wall, along }) =>
+  wall === 'back'
+    ? { position: new Vector3(along, 0, -room.half + 0.02), rotation: 0 }
+    : { position: new Vector3(-room.half + 0.02, 0, along), rotation: Math.PI / 2 },
+)
 
 export const shelfFloor = (shelfIndex: number) => RACK.base + (2 - shelfIndex) * RACK.shelfHeight
 
@@ -41,6 +39,16 @@ export function shelfCamera(shelf: PlacedShelf, aspect: number, slide: number) {
   const target = new Vector3(slide, y, RACK.depth).applyEuler(turn).add(slot.position)
   const position = new Vector3(slide, y + 0.12, RACK.depth + shelfDistance(aspect)).applyEuler(turn).add(slot.position)
   return { position, target }
+}
+
+export const ROOM_FOV = 20
+const roomTan = Math.tan((ROOM_FOV * Math.PI) / 360)
+export const ROOM_CENTRE = new Vector3(0, 1.45, 0)
+
+/** The whole room from above its open corner. */
+export function roomCamera(aspect: number, turn: number, lift: number, zoom: number) {
+  const distance = Math.max(6.7 / roomTan, 7 / (roomTan * aspect)) / zoom
+  return new Vector3(Math.sin(turn) * Math.cos(lift), Math.sin(lift), Math.cos(turn) * Math.cos(lift)).multiplyScalar(distance).add(ROOM_CENTRE)
 }
 
 export interface BookPlace { x: number; thickness: number; height: number; depth: number; lean: number; seed: number }

@@ -19,6 +19,7 @@ A visitor opens the site and stands in a cozy wooden library with a fire burning
 
 ## Requirements
 - A wooden room with a fire pit on one wall, and racks with shelves of books.
+- Seen as a cutaway from above its open corner, with realistic light and soft shadows.
 - Clicking a shelf moves to it. Clicking a book opens it.
 - Each book is one topic: summary, points, optional note, saved items with links.
 - Every book is also reachable by keyboard, by search and by its own link.

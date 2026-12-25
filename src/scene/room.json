@@ -1,0 +1,16 @@
+{
+  "half": 4.8,
+  "wallHeight": 3.95,
+  "wallThickness": 0.28,
+  "rack": { "width": 1.86, "depth": 0.42, "base": 0.72, "shelfHeight": 0.84, "board": 0.045, "side": 0.055 },
+  "racks": [
+    { "wall": "back", "along": -0.42 },
+    { "wall": "left", "along": -3.0 },
+    { "wall": "back", "along": 1.48 },
+    { "wall": "left", "along": 1.76 },
+    { "wall": "back", "along": 3.38 },
+    { "wall": "left", "along": 3.66 }
+  ],
+  "window": { "from": -1.86, "to": 0.66, "bottom": 0.42, "top": 3.2 },
+  "fire": { "x": -2.76, "z": -4.16, "floor": 0.24 }
+}

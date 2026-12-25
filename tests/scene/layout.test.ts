@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { allShelves, library, topicsOn } from '../../src/library'
-import { arrangeShelf, RACK, shelfCamera, shelfDistance, shelfSlide, type BookPlace } from '../../src/scene/layout'
+import { arrangeShelf, RACK, RACK_SLOTS, ROOM, roomCamera, shelfCamera, shelfDistance, shelfSlide, type BookPlace } from '../../src/scene/layout'
 
 const inner = RACK.width - RACK.side * 2
 const edges = (b: BookPlace) => [b.x - b.thickness / 2, b.x + b.thickness / 2]
@@ -25,14 +25,26 @@ describe('arrangeShelf', () => {
   })
 })
 
-test('the camera stays inside the room on phones and wide screens', () => {
-  for (const aspect of [0.45, 1, 1.78, 2.4]) {
-    for (const shelf of allShelves) {
-      const { position } = shelfCamera(shelf, aspect, shelfSlide(aspect))
-      expect(Math.abs(position.x)).toBeLessThan(4.6)
-    }
-    expect(shelfDistance(aspect)).toBeLessThanOrEqual(3)
+test('racks on the same wall stand clear of each other, the window and the ends', () => {
+  for (const wall of ['back', 'left']) {
+    const spans = ROOM.racks.filter((r) => r.wall === wall).map((r) => [r.along - RACK.width / 2, r.along + RACK.width / 2])
+    if (wall === 'left') spans.push([ROOM.window.from, ROOM.window.to])
+    spans.sort((a, b) => a[0] - b[0])
+    for (let i = 1; i < spans.length; i++) expect(spans[i][0]).toBeGreaterThanOrEqual(spans[i - 1][1])
+    expect(spans[0][0]).toBeGreaterThan(-ROOM.half)
+    expect(spans.at(-1)![1]).toBeLessThan(ROOM.half)
   }
+  expect(RACK_SLOTS).toHaveLength(6)
+})
+
+test.each([0.45, 1, 1.78, 2.4])('cameras stay on the open side of the walls at width/height %d', (aspect) => {
+  for (const shelf of allShelves) {
+    const { position } = shelfCamera(shelf, aspect, -shelfSlide(aspect))
+    expect(Math.min(position.x, position.z)).toBeGreaterThan(-ROOM.half)
+  }
+  const above = roomCamera(aspect, Math.PI / 4, 0.6, 1)
+  expect(Math.min(above.x, above.z)).toBeGreaterThan(ROOM.half)
+  expect(shelfDistance(aspect)).toBeLessThanOrEqual(3)
 })
 
 test('every topic sits on a shelf that exists', () => {

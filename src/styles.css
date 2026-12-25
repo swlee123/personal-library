@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
-  --night: #1b110b;
-  --wood: #3a2314;
+  --night: #2b303b;
+  --wood: #2f3542;
   --lamp: #ffd68f;
   --page: #faf5ea;
   --ink: #2a1c13;
@@ -19,7 +19,7 @@ button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; text-align: start; }
 :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
 
-.room { position: relative; height: 100dvh; overflow: hidden; }
+.room { background: linear-gradient(#454d5f, #7d8799); position: relative; height: 100dvh; overflow: hidden; }
 .room > div:first-child { position: absolute !important; inset: 0; }
 
 .loading {
@@ -30,25 +30,26 @@ button { cursor: pointer; border: 0; background: none; padding: 0; text-align: s
 
 header {
   position: absolute; inset: 0 0 auto; padding: 18px 22px 60px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
-  color: #fff3dc; background: linear-gradient(rgb(20 11 6 / .78), transparent); pointer-events: none;
+  color: #fbf6ec; background: linear-gradient(rgb(28 32 41 / .7), transparent); pointer-events: none;
 }
 header h1 { font-size: 30px; }
-.sample { font-size: 15px; color: #f3d9ae; }
+.sample { font-size: 15px; color: #dfe0e2; }
 header button, .steps button {
-  pointer-events: auto; min-height: 44px; padding: 8px 18px; border-radius: 6px; background: var(--wood); color: #fff3dc;
-  box-shadow: inset 0 1px rgb(255 220 160 / .25), 0 3px 10px rgb(0 0 0 / .4); font-weight: 700; flex: none;
+  pointer-events: auto; min-height: 44px; padding: 8px 18px; border-radius: 6px; background: var(--wood); color: #fbf6ec;
+  box-shadow: inset 0 1px rgb(255 255 255 / .18), 0 3px 10px rgb(0 0 0 / .4); font-weight: 700; flex: none;
 }
-header button:hover, .steps button:hover { background: #54341e; }
+header button:hover, .steps button:hover { background: #454d5f; }
 
 footer {
   position: absolute; inset: auto 0 0; padding: 70px 16px 22px; display: grid; gap: 14px; justify-items: center;
-  color: #fff3dc; background: linear-gradient(transparent, rgb(20 11 6 / .85) 65%); pointer-events: none;
+  color: #fbf6ec; pointer-events: none;
 }
-.hint { font-size: 18px; text-align: center; }
+footer.close-up { background: linear-gradient(transparent, rgb(28 32 41 / .85) 65%); }
+.hint { font-size: 18px; padding: 8px 18px; border-radius: 6px; background: rgb(28 32 41 / .55); text-align: center; }
 .hint strong { font: 700 22px var(--title); }
 .steps { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
 .steps h2 { font-size: 27px; min-width: 190px; text-align: center; }
-.steps small { display: block; font: 400 15px var(--text); color: #f3d9ae; }
+.steps small { display: block; font: 400 15px var(--text); color: #dfe0e2; }
 .steps button[aria-label] { font-size: 24px; line-height: 1; }
 .titles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; }
 .titles button {
@@ -75,7 +76,7 @@ aside {
 .book { width: min(1040px, 100vw - 32px); max-width: none; max-height: none; height: 100dvh; margin: auto; padding: 0; border: 0; background: none; color: var(--ink); overflow: visible; }
 .book:focus { outline: none; }
 .book[open] { display: grid; align-content: center; gap: 14px; }
-.book::backdrop { background: rgb(20 11 6 / .6); animation: fade .5s; }
+.book::backdrop { background: rgb(24 27 35 / .62); animation: fade .5s; }
 .spread {
   position: relative; display: grid; grid-template-columns: 1fr 1fr; height: min(640px, 100dvh - 120px); perspective: 2200px;
   background: var(--cloth); padding: 12px; border-radius: 10px; box-shadow: 0 30px 80px rgb(0 0 0 / .65); animation: fade .35s;
@@ -101,7 +102,7 @@ blockquote { margin-top: 20px; padding: 14px 16px; background: color-mix(in srgb
 .close:hover { filter: brightness(1.15); }
 .book :focus-visible { outline-color: var(--ink); }
 .turn { display: flex; justify-content: space-between; gap: 12px; }
-.turn button { min-height: 44px; padding: 6px 12px; color: #fff3dc; font: 700 18px var(--title); }
+.turn button { min-height: 44px; padding: 6px 12px; color: #fbf6ec; font: 700 18px var(--title); }
 .turn button:last-child { text-align: end; }
 .turn button:hover { text-decoration: underline; }
 .turn :focus-visible { outline-color: var(--lamp); }

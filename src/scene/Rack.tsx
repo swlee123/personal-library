@@ -1,14 +1,13 @@
 import type { ThreeEvent } from '@react-three/fiber'
 import { memo, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
-import { Color, InstancedMesh, MeshStandardMaterial, Object3D } from 'three'
+import { Color, InstancedMesh, Object3D } from 'three'
 import type { Rack as RackData, Topic } from '../library'
-import { Book, bookGeometry } from './Book'
-import { arrangeShelf, RACK, RACK_SLOTS, RACK_TOP, shelfFloor, type BookPlace } from './layout'
-import { brass, glowMaterial, paper, wood } from './materials'
+import { Book, bookGeometry, PAPER } from './Book'
+import { arrangeShelf, BOOK_FRONT, RACK, RACK_SLOTS, RACK_TOP, shelfFloor, type BookPlace } from './layout'
+import { bookMaterial, glowMaterial, shelfLight, type ShelfLight } from './lit'
 import { signTexture } from './textures'
 
-const { width: W, depth: D, base, shelfHeight, board, side } = RACK
-const BOOK_FRONT = D - 0.035
+const { width: W, depth: D, shelfHeight, board } = RACK
 
 export interface RackProps {
   rack: RackData
@@ -29,10 +28,10 @@ export const Rack = memo(function Rack({ rack, index, activeShelf, hovered, open
   const slot = RACK_SLOTS[index]
   return (
     <group position={slot.position} rotation-y={slot.rotation}>
-      <Frame name={rack.name} />
+      <Sign name={rack.name} index={index} />
       {rack.shelves.map((shelf, i) => (
         <Shelf
-          key={shelf.id} id={shelf.id} name={shelf.name} color={rack.color} index={i} seed={index * 3 + i + 1}
+          key={shelf.id} id={shelf.id} name={shelf.name} color={rack.color} rackIndex={index} index={i} seed={index * 3 + i + 1}
           active={activeShelf === shelf.id} hovered={hovered} openTopic={openTopic} slide={slide} onHover={onHover} onPick={onPick}
         />
       ))}
@@ -40,38 +39,12 @@ export const Rack = memo(function Rack({ rack, index, activeShelf, hovered, open
   )
 })
 
-function Frame({ name }: { name: string }) {
-  const sign = useMemo(() => new MeshStandardMaterial({ map: signTexture(name, 'carved'), roughness: 0.6 }), [name])
-  const top = RACK_TOP
+function Sign({ name, index }: { name: string; index: number }) {
+  const material = useMemo(() => bookMaterial(shelfLight(index, 0), '#ffffff', signTexture(name, 'carved')), [name, index])
   return (
-    <group>
-      <mesh position={[0, top / 2, 0.015]} material={wood.rackInside} receiveShadow><boxGeometry args={[W, top, 0.03]} /></mesh>
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * (W / 2 - side / 2), top / 2, D / 2]} material={wood.rack} castShadow receiveShadow>
-          <boxGeometry args={[side, top, D]} />
-        </mesh>
-      ))}
-      {[0, 1, 2].map((i) => (
-        <mesh key={i} position={[0, shelfFloor(i) - board / 2, D / 2]} material={wood.rack} castShadow receiveShadow>
-          <boxGeometry args={[W - side * 2, board, D - 0.01]} />
-        </mesh>
-      ))}
-      <mesh position={[0, top + 0.14, D / 2]} material={wood.dark} castShadow><boxGeometry args={[W, 0.28, D + 0.02]} /></mesh>
-      <mesh position={[0, top + 0.31, D / 2 + 0.02]} material={wood.rack} castShadow><boxGeometry args={[W + 0.12, 0.07, D + 0.12]} /></mesh>
-      <mesh position={[0, top + 0.14, D + 0.012]} material={sign}><planeGeometry args={[1.62, 0.228]} /></mesh>
-      <mesh position={[0, (base - board) / 2, D / 2]} material={wood.dark} receiveShadow><boxGeometry args={[W - side * 2, base - board, D - 0.04]} /></mesh>
-      <mesh position={[0, 0.05, D / 2 + 0.02]} material={wood.rack}><boxGeometry args={[W + 0.04, 0.1, D + 0.04]} /></mesh>
-      {[-1.5, -0.5, 0.5, 1.5].map((n) => {
-        const w = (W - side * 2) / 4
-        return (
-          <group key={n} position={[n * w, (base + 0.05) / 2, D - 0.01]}>
-            <mesh material={wood.rack} receiveShadow><boxGeometry args={[w - 0.02, base - 0.2, 0.025]} /></mesh>
-            <mesh position-z={0.014} material={wood.dark}><boxGeometry args={[w - 0.16, base - 0.34, 0.01]} /></mesh>
-            <mesh position={[(n * 2 + 4) % 4 === 1 ? w / 2 - 0.05 : -w / 2 + 0.05, 0.04, 0.03]} material={brass}><sphereGeometry args={[0.017, 14, 12]} /></mesh>
-          </group>
-        )
-      })}
-    </group>
+    <mesh position={[0, RACK_TOP + 0.13, RACK.depth + 0.024]} material={material} raycast={() => null}>
+      <planeGeometry args={[1.42, 0.2]} />
+    </mesh>
   )
 }
 
@@ -79,14 +52,16 @@ interface ShelfProps extends Omit<RackProps, 'rack' | 'index' | 'activeShelf'> {
   id: string
   name: string
   color: string
+  rackIndex: number
   index: number
   seed: number
   active: boolean
 }
 
-function Shelf({ id, name, color, index, seed, active, hovered, openTopic, slide, onHover, onPick }: ShelfProps) {
+function Shelf({ id, name, color, rackIndex, index, seed, active, hovered, openTopic, slide, onHover, onPick }: ShelfProps) {
   const { topics, blanks } = useMemo(() => arrangeShelf(id, seed), [id, seed])
-  const plate = useMemo(() => new MeshStandardMaterial({ map: signTexture(name, 'brass'), roughness: 0.45, metalness: 0.25 }), [name])
+  const light = useMemo(() => shelfLight(rackIndex, index), [rackIndex, index])
+  const plate = useMemo(() => bookMaterial(light, '#ffffff', signTexture(name, 'brass')), [light, name])
   const glow = useMemo(() => glowMaterial('#ffab52', 0.55), [])
   const floor = shelfFloor(index)
   const lit = hovered === id && !active
@@ -109,11 +84,11 @@ function Shelf({ id, name, color, index, seed, active, hovered, openTopic, slide
       >
         <planeGeometry args={[W, shelfHeight]} />
       </mesh>
-      <mesh position={[0, 0.32, D + 0.03]} material={glow} visible={lit} raycast={() => null}><planeGeometry args={[3, 1.35]} /></mesh>
-      <Blanks places={blanks} color={color} />
+      <sprite position={[0, 0.32, D + 0.1]} material={glow} visible={lit} scale={[3, 1.6, 1]} raycast={() => null} />
+      <Blanks places={blanks} color={color} light={light} />
       {topics.map((place) => (
         <Book
-          key={place.topic.id} place={place} color={color} front={BOOK_FRONT} slide={slide}
+          key={place.topic.id} place={place} color={color} light={light} slide={slide}
           raised={active && hovered === place.topic.id} open={openTopic === place.topic.id}
           onPoint={(e) => { e.stopPropagation(); onHover(active ? place.topic.id : id) }}
           onOut={() => onHover(undefined)}
@@ -126,7 +101,9 @@ function Shelf({ id, name, color, index, seed, active, hovered, openTopic, slide
 }
 
 // Instanced because the room holds a few hundred of these.
-function Blanks({ places, color }: { places: BookPlace[]; color: string }) {
+function Blanks({ places, color, light }: { places: BookPlace[]; color: string; light: ShelfLight }) {
+  const cloth = useMemo(() => bookMaterial(light, '#ffffff'), [light])
+  const paper = useMemo(() => bookMaterial(light, PAPER), [light])
   const covers = useRef<InstancedMesh>(null)
   const pages = useRef<InstancedMesh>(null)
 
@@ -156,9 +133,7 @@ function Blanks({ places, color }: { places: BookPlace[]; color: string }) {
   if (!places.length) return null
   return (
     <group>
-      <instancedMesh key={`c${places.length}`} ref={covers} args={[bookGeometry.shell, undefined, places.length]} raycast={() => null} castShadow receiveShadow>
-        <meshStandardMaterial roughness={0.75} />
-      </instancedMesh>
+      <instancedMesh key={`c${places.length}`} ref={covers} args={[bookGeometry.shell, cloth, places.length]} raycast={() => null} />
       <instancedMesh key={`p${places.length}`} ref={pages} args={[bookGeometry.box, paper, places.length]} raycast={() => null} />
     </group>
   )

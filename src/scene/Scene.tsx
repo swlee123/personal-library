@@ -1,16 +1,14 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useRef, type RefObject } from 'react'
-import { ACESFilmicToneMapping, MathUtils, PCFShadowMap, PMREMGenerator, type PointLight } from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { useEffect, useRef } from 'react'
+import { NeutralToneMapping } from 'three'
 import { library } from '../library'
 import type { View } from '../useView'
 import { CameraRig } from './CameraRig'
-import { Fireplace } from './Fireplace'
-import { Furniture } from './Furniture'
-import { shelfCamera } from './layout'
+import { Fire } from './Fire'
+import { ROOM_FOV } from './layout'
+import { Model } from './Model'
 import { Stillness } from './motion'
 import { Rack } from './Rack'
-import { Room } from './Room'
 
 interface Props {
   view: View
@@ -28,22 +26,16 @@ export default function Scene({ view, hovered, still, onHover, onPick, onReady }
   const slide = useRef(0)
   return (
     <Canvas
-      shadows={{ type: PCFShadowMap }}
-      dpr={[1, 1.75]}
+      dpr={[1, 2]}
       frameloop={STEP ? 'never' : 'always'}
-      camera={{ position: [0, 2, 6.5], fov: 47, near: 0.05, far: 30 }}
-      gl={{ toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+      camera={{ fov: ROOM_FOV, far: 250 }}
+      gl={{ toneMapping: NeutralToneMapping }}
       style={{ touchAction: 'none', cursor: hovered ? 'pointer' : 'grab' }}
       aria-hidden
     >
       <Stillness value={still}>
-        <color attach="background" args={['#120a06']} />
-        <hemisphereLight args={['#ffdcb0', '#5a3018', 0.75]} />
-        <Reflections />
-        <ReadingLight view={view} slide={slide} />
-        <Room />
-        <Fireplace />
-        <Furniture />
+        <Model />
+        <Fire />
         {library.racks.map((rack, i) => {
           const here = view.shelf?.rack === rack
           const ownsHover = hovered && (here || rack.shelves.some((s) => s.id === hovered))
@@ -61,35 +53,6 @@ export default function Scene({ view, hovered, still, onHover, onPick, onReady }
       </Stillness>
     </Canvas>
   )
-}
-
-function Reflections() {
-  const { gl, scene } = useThree()
-  useEffect(() => {
-    const maker = new PMREMGenerator(gl)
-    const map = maker.fromScene(new RoomEnvironment(), 0.04)
-    scene.environment = map.texture
-    scene.environmentIntensity = 0.22
-    return () => {
-      scene.environment = null
-      map.dispose()
-      maker.dispose()
-    }
-  }, [gl, scene])
-  return null
-}
-
-function ReadingLight({ view, slide }: { view: View; slide: RefObject<number> }) {
-  const light = useRef<PointLight>(null)
-  useFrame(({ size }, dt) => {
-    const l = light.current!
-    l.intensity = MathUtils.damp(l.intensity, view.shelf ? 3.2 : 0, 4, dt)
-    if (!view.shelf) return
-    const { position } = shelfCamera(view.shelf, size.width / size.height, slide.current)
-    l.position.copy(position)
-    l.position.y += 0.5
-  })
-  return <pointLight ref={light} color="#ffe0b5" intensity={0} distance={6} />
 }
 
 function Ready({ onReady }: { onReady: () => void }) {

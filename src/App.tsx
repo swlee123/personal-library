@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { allShelves, library, shelfById, topicById, topicsOn } from './library'
 import { Catalogue } from './ui/Catalogue'
 import { OpenBook } from './ui/OpenBook'
@@ -6,11 +6,25 @@ import { useView } from './useView'
 
 // The spines are painted with this font, so it has to be there before the room is built.
 const Scene = lazy(async () => {
-  await Promise.all(['500', '700'].map((w) => document.fonts.load(`${w} 40px Alegreya`))).catch(() => {})
-  return import('./scene/Scene')
+  const fonts = Promise.all(['500', '700'].map((w) => document.fonts.load(`${w} 40px Alegreya`))).catch(() => {})
+  const [scene, { loadAssets }] = await Promise.all([import('./scene/Scene'), import('./scene/assets')])
+  await Promise.all([fonts, loadAssets()])
+  return scene
 })
 
-const canDraw3D = (() => {
+/** Shows the plain list instead when the room can't be downloaded or drawn. */
+class RoomGuard extends Component<{ children: ReactNode; onFail: () => void }> {
+  state = { failed: false }
+  static getDerivedStateFromError = () => ({ failed: true })
+  componentDidCatch() {
+    this.props.onFail()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
+const hasWebGL = (() => {
   try {
     return !!document.createElement('canvas').getContext('webgl2')
   } catch {
@@ -35,9 +49,11 @@ export function App() {
   const [ready, setReady] = useState(false)
   const [listOpen, setListOpen] = useState(false)
   const [opened, setOpened] = useState<string>()
+  const [canDraw3D, setCanDraw3D] = useState(hasWebGL)
   const still = useReducedMotion()
   const { shelf, topic } = view
 
+  const onFail = useCallback(() => setCanDraw3D(false), [])
   const onReady = useCallback(() => setReady(true), [])
   const pick = useCallback((id: string) => {
     setListOpen(false)
@@ -54,7 +70,7 @@ export function App() {
     if (!topic || (canDraw3D && !ready)) return
     const timer = setTimeout(() => setOpened(topic.id), still || !canDraw3D ? 0 : walked ? 1500 : 1050)
     return () => clearTimeout(timer)
-  }, [topic, shelf, ready, still])
+  }, [topic, shelf, ready, still, canDraw3D])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -85,7 +101,7 @@ export function App() {
     return (
       <main className="plain">
         <h1>Personal library</h1>
-        <p>This browser can’t draw the 3D room, so here is everything on the shelves.</p>
+        <p>The 3D room can’t be shown here, so this is everything on the shelves.</p>
         {sample}
         <Catalogue onPick={pick} />
         {book}
@@ -98,9 +114,11 @@ export function App() {
 
   return (
     <main className="room">
-      <Suspense>
-        <Scene view={view} hovered={hovered} still={still} onHover={setHovered} onPick={pick} onReady={onReady} />
-      </Suspense>
+      <RoomGuard onFail={onFail}>
+        <Suspense>
+          <Scene view={view} hovered={hovered} still={still} onHover={setHovered} onPick={pick} onReady={onReady} />
+        </Suspense>
+      </RoomGuard>
       <div className={ready ? 'loading done' : 'loading'} role="status">{ready ? '' : 'Lighting the fire…'}</div>
 
       <header>
@@ -116,7 +134,7 @@ export function App() {
       {listOpen && <aside id="list"><Catalogue onPick={pick} /></aside>}
 
       {ready && !topic && (
-        <footer>
+        <footer className={shelf ? 'close-up' : ''}>
           {shelf ? (
             <>
               <div className="steps">
@@ -143,7 +161,7 @@ export function App() {
             <p className="hint">
               {pointed && 'rack' in pointed
                 ? <><strong>{pointed.name}</strong> in {pointed.rack.name}</>
-                : 'Click a shelf to walk up to it. Drag to look around.'}
+                : 'Click a shelf to walk up to it. Drag to turn the room.'}
             </p>
           )}
         </footer>

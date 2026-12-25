@@ -2,17 +2,20 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, type RefObject } from 'react'
 import { MathUtils, Matrix4, PerspectiveCamera, Quaternion, Vector3 } from 'three'
 import type { View } from '../useView'
-import { ROOM, SHELF_FOV, shelfCamera, shelfSlide } from './layout'
+import { ROOM_CENTRE, ROOM_FOV, roomCamera, SHELF_FOV, shelfCamera, shelfSlide } from './layout'
+import { shelfLight } from './lit'
 import { useStillness } from './motion'
 
-const { clamp, damp } = MathUtils
+const { clamp, damp, degToRad } = MathUtils
 const UP = new Vector3(0, 1, 0)
-const YAW_LIMIT = 1.25
+const FRONT_TURN = degToRad(45)
+const FRONT_LIFT = degToRad(35)
+const ROOM_EXPOSURE = 1.4
 
 export function CameraRig({ view, slide }: { view: View; slide: RefObject<number> }) {
   const { gl, size } = useThree()
   const still = useStillness()
-  const look = useRef({ yaw: 0, pitch: 0, step: 0, slide: 0 })
+  const look = useRef({ turn: FRONT_TURN, lift: FRONT_LIFT, zoom: 1, slide: 0 })
   const atShelf = useRef(false)
   const started = useRef(false)
 
@@ -23,31 +26,40 @@ export function CameraRig({ view, slide }: { view: View; slide: RefObject<number
 
   useEffect(() => {
     const el = gl.domElement
-    let last: { x: number; y: number; id: number } | undefined
+    const fingers = new Map<number, { x: number; y: number }>()
+    const spread = () => {
+      const [a, b] = fingers.values()
+      return Math.hypot(a.x - b.x, a.y - b.y)
+    }
+    const zoomBy = (factor: number) => {
+      look.current.zoom = clamp(look.current.zoom * factor, 0.8, 2.6)
+    }
     const down = (e: PointerEvent) => {
-      last ??= { x: e.clientX, y: e.clientY, id: e.pointerId }
+      if (fingers.size < 2) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     }
     const move = (e: PointerEvent) => {
-      if (last?.id !== e.pointerId) return
+      const last = fingers.get(e.pointerId)
+      if (!last) return
       const dx = e.clientX - last.x
       const dy = e.clientY - last.y
-      last = { x: e.clientX, y: e.clientY, id: e.pointerId }
+      const before = fingers.size === 2 ? spread() : 0
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       const l = look.current
       if (atShelf.current) {
         l.slide -= dx * 0.0035
+      } else if (before) {
+        zoomBy(spread() / before)
       } else {
-        l.yaw = clamp(l.yaw + dx * 0.0032, -YAW_LIMIT, YAW_LIMIT)
-        l.pitch = clamp(l.pitch + dy * 0.0022, -0.35, 0.35)
+        // Stops short of the walls' outsides, which are not modelled.
+        l.turn = clamp(l.turn - dx * 0.004, degToRad(8), degToRad(82))
+        l.lift = clamp(l.lift + dy * 0.003, degToRad(14), degToRad(68))
       }
     }
-    const up = (e: PointerEvent) => {
-      if (last?.id === e.pointerId) last = undefined
-    }
+    const up = (e: PointerEvent) => fingers.delete(e.pointerId)
     const wheel = (e: WheelEvent) => {
       e.preventDefault()
-      const l = look.current
-      if (atShelf.current) l.slide += (e.deltaX + e.deltaY) * 0.001
-      else l.step = clamp(l.step - e.deltaY * 0.003, 0, 3.4)
+      if (atShelf.current) look.current.slide += (e.deltaX + e.deltaY) * 0.001
+      else zoomBy(Math.exp(-e.deltaY * 0.001))
     }
     el.addEventListener('pointerdown', down)
     el.addEventListener('wheel', wheel, { passive: false })
@@ -76,23 +88,25 @@ export function CameraRig({ view, slide }: { view: View; slide: RefObject<number
     slide.current = damp(slide.current, l.slide, still ? 1000 : 8, dt)
 
     let position: Vector3
-    let target: Vector3
-    let fov = SHELF_FOV
+    let target = ROOM_CENTRE
+    let fov = ROOM_FOV
+    let exposure = ROOM_EXPOSURE
     if (view.shelf) {
       ({ position, target } = shelfCamera(view.shelf, aspect, slide.current))
+      fov = SHELF_FOV
+      // Like eyes getting used to a darker corner.
+      exposure = clamp(1.15 / shelfLight(view.shelf.rackIndex, view.shelf.shelfIndex).brightness, 1.2, 3)
     } else {
-      position = new Vector3(0, 2.0, ROOM.front - 1.1 - l.step)
-      target = position.clone().add(
-        new Vector3(-Math.sin(l.yaw) * Math.cos(l.pitch), Math.sin(l.pitch) - 0.035, -Math.cos(l.yaw) * Math.cos(l.pitch)),
-      )
-      fov = aspect < 1 ? 58 : 47
+      position = roomCamera(aspect, l.turn, l.lift, l.zoom)
     }
     const turn = new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(position, target, UP))
     const k = 1 - Math.exp(-speed * dt)
     cam.position.lerp(position, k)
     cam.quaternion.slerp(turn, k)
     cam.fov = damp(cam.fov, fov, speed, dt)
+    cam.near = clamp(cam.position.distanceTo(target) * 0.1, 0.05, 2)
     cam.updateProjectionMatrix()
+    gl.toneMappingExposure = damp(gl.toneMappingExposure, exposure, speed, dt)
   })
   return null
 }

@@ -1,12 +1,14 @@
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
-import { BoxGeometry, Color, ExtrudeGeometry, MathUtils, MeshStandardMaterial, PlaneGeometry, Shape, type Group } from 'three'
-import { RACK, shelfDistance, type TopicPlace } from './layout'
-import { paper } from './materials'
+import { BoxGeometry, Color, ExtrudeGeometry, MathUtils, PlaneGeometry, Shape, type Group } from 'three'
+import { BOOK_FRONT, RACK, shelfDistance, type TopicPlace } from './layout'
+import { bookMaterial, type ShelfLight } from './lit'
 import { useStillness } from './motion'
 import { coverTexture, spineTexture } from './textures'
 
 const { damp } = MathUtils
+
+export const PAPER = '#efe3c8'
 
 /** Book parts of size 1, stretched to each book. The spine faces +z and the front cover +x. */
 export const bookGeometry = (() => {
@@ -38,7 +40,7 @@ export const bookGeometry = (() => {
 interface Props {
   place: TopicPlace
   color: string
-  front: number
+  light: ShelfLight
   slide: RefObject<number>
   raised: boolean
   open: boolean
@@ -47,7 +49,7 @@ interface Props {
   onClick: (e: ThreeEvent<MouseEvent>) => void
 }
 
-export function Book({ place, color, front, slide, raised, open, onPoint, onOut, onClick }: Props) {
+export function Book({ place, color, light, slide, raised, open, onPoint, onOut, onClick }: Props) {
   const { topic, thickness, height, depth, x, seed } = place
   const ref = useRef<Group>(null)
   const still = useStillness()
@@ -56,22 +58,23 @@ export function Book({ place, color, front, slide, raised, open, onPoint, onOut,
     const c = new Color(color)
     return `#${c.offsetHSL((seed - 0.5) * 0.05, 0.04, (seed * 5 % 1 - 0.4) * 0.13).getHexString()}`
   }, [color, seed])
-  const cloth = useMemo(() => new MeshStandardMaterial({ color: tint, roughness: 0.6 }), [tint])
+  const cloth = useMemo(() => bookMaterial(light, tint), [light, tint])
+  const paper = useMemo(() => bookMaterial(light, PAPER), [light])
   const spine = useMemo(
-    () => new MeshStandardMaterial({ map: spineTexture(topic.title, tint, thickness, height), roughness: 0.5, metalness: 0.05 }),
-    [topic.title, tint, thickness, height],
+    () => bookMaterial(light, '#ffffff', spineTexture(topic.title, tint, thickness, height)),
+    [light, topic.title, tint, thickness, height],
   )
   // Kept once made, so the cover is still there while the book flies back.
   const wasOpen = useRef(false)
   wasOpen.current ||= open
   const cover = useMemo(
-    () => (wasOpen.current ? new MeshStandardMaterial({ map: coverTexture(topic, tint), roughness: 0.55 }) : null),
-    [topic, tint, wasOpen.current],
+    () => (wasOpen.current ? bookMaterial(light, '#ffffff', coverTexture(topic, tint)) : null),
+    [light, topic, tint, wasOpen.current],
   )
-  useEffect(() => () => { spine.map?.dispose(); spine.dispose(); cloth.dispose() }, [spine, cloth])
-  useEffect(() => () => { cover?.map?.dispose(); cover?.dispose() }, [cover])
+  useEffect(() => () => { spine.uniforms.picture.value.dispose(); spine.dispose(); cloth.dispose(); paper.dispose() }, [spine, cloth, paper])
+  useEffect(() => () => { cover?.uniforms.picture.value.dispose(); cover?.dispose() }, [cover])
 
-  const restZ = front - depth / 2
+  const restZ = BOOK_FRONT - depth / 2
   useFrame(({ size }, dt) => {
     const g = ref.current!
     const speed = still ? 1000 : 5
@@ -92,7 +95,7 @@ export function Book({ place, color, front, slide, raised, open, onPoint, onOut,
   return (
     <group ref={ref} position={[x, height / 2, restZ]} onPointerMove={onPoint} onPointerOut={onOut} onClick={onClick}>
       <group scale={[thickness, height, depth]}>
-        <mesh geometry={bookGeometry.shell} material={cloth} castShadow receiveShadow />
+        <mesh geometry={bookGeometry.shell} material={cloth} />
         <mesh geometry={bookGeometry.box} material={paper} scale={[0.84, 0.975, 0.84]} position-z={-0.06} />
         <mesh geometry={bookGeometry.label} material={spine} />
         {cover && <mesh geometry={bookGeometry.plane} material={cover} position={[0.503, 0, -0.05]} rotation-y={Math.PI / 2} scale={[0.9, 1, 1]} />}

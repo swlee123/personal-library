@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted, room modelling superseded by 0002
 date: 2026-12-25
 deciders: sw
 ---
@@ -10,7 +10,7 @@ deciders: sw
 The first version is a public website on Vercel, chosen by sw. The earlier plan has an AWS backend that saves, summarises and tags items. That backend does not exist yet and should be able to fill the shelves later.
 
 ## Decision
-- A static site built with Vite and React. The room is drawn with three.js through React Three Fiber, entirely in code.
+- A static site built with Vite and React. The room is drawn with three.js through React Three Fiber, entirely in code (replaced by [0002](0002-precalculated-light.md)).
 - All content sits in `content/library.json`, checked before every build. A topic groups saved items, which matches the items the backend plan produces.
 - An open book is an ordinary web page over the room, so its text can be selected, zoomed and read aloud by a screen reader.
 - The part of the address after `#` is the only navigation state, so Back works and every book has a link.

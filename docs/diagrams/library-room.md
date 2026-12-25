@@ -23,3 +23,14 @@ flowchart LR
   hand[Edited by hand] --> data[content/library.json]
   data --> check[check-library] --> build[Vite build] --> vercel[Vercel]
 ```
+
+## Where the light comes from
+
+```mermaid
+flowchart LR
+  sizes[src/scene/room.json] --> script[scripts/build_room.py: model, sun, sky, fire] --> files[src/assets/room: model and light images]
+  sizes --> site[Room in the browser]
+  files --> site
+  data[content/library.json] --> books[Books and signs] --> site
+  files -->|light at each shelf| books
+```

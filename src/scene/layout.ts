@@ -1,5 +1,5 @@
 import { Box3, Euler, Vector3, type Ray } from 'three'
-import { allShelves, minutesOf, topicsOn, type PlacedShelf, type Topic } from '../library'
+import { allShelves, itemsOn, shelfById, type Item, type Kind, type PlacedShelf } from '../library'
 import room from './room.json'
 
 /** All sizes are in metres. scripts/build_room.py models the room from the same numbers. */
@@ -82,8 +82,32 @@ export function roomCamera(aspect: number, turn: number, lift: number, zoom: num
   return new Vector3(Math.sin(turn) * Math.cos(lift), Math.sin(lift), Math.cos(turn) * Math.cos(lift)).multiplyScalar(distance).add(ROOM_CENTRE)
 }
 
-export interface BookPlace { x: number; thickness: number; height: number; depth: number; lean: number; seed: number }
-export interface TopicPlace extends BookPlace { topic: Topic }
+/** `width` is the room something takes along its shelf. For things that face forward that is not their thickness. */
+export interface Place { x: number; width: number; thickness: number; height: number; depth: number; lean: number; seed: number }
+export interface ItemPlace extends Place { item: Item; z: number; faceOut: boolean }
+
+type Range = [from: number, to: number]
+interface Form {
+  /** Shown cover first, leaning back, like magazines on a stand. */
+  faceOut?: boolean
+  thickness: Range
+  height: Range
+  depth: number
+  /** Extra room beside it, for a record peeking out of its sleeve. */
+  peek?: number
+  blank: { thickness: Range; height: Range; depth: number }
+}
+
+const FORMS: Record<Kind, Form> = {
+  book: { thickness: [0.1, 0.19], height: [0.57, 0.66], depth: 0.31, blank: { thickness: [0.045, 0.095], height: [0.42, 0.56], depth: 0.25 } },
+  article: { faceOut: true, thickness: [0.016, 0.016], height: [0.6, 0.6], depth: 0.44, blank: { thickness: [0.012, 0.026], height: [0.5, 0.57], depth: 0.3 } },
+  video: { thickness: [0.115, 0.115], height: [0.56, 0.56], depth: 0.31, blank: { thickness: [0.075, 0.085], height: [0.5, 0.5], depth: 0.27 } },
+  podcast: { faceOut: true, thickness: [0.02, 0.02], height: [0.54, 0.54], depth: 0.54, peek: 0.13, blank: { thickness: [0.011, 0.018], height: [0.52, 0.53], depth: 0.33 } },
+  repo: { thickness: [0.17, 0.17], height: [0.62, 0.62], depth: 0.32, blank: { thickness: [0.1, 0.13], height: [0.55, 0.55], depth: 0.27 } },
+}
+/** How far things that face forward lean back. */
+export const LEAN_BACK = 0.13
+const LONGEST = 900
 
 /** Repeatable random numbers, so the shelves look the same on every visit. */
 export function random(seed: number) {
@@ -99,38 +123,48 @@ export function random(seed: number) {
 const GAP = 0.006
 
 /**
- * Lines up a shelf: the topics spread out, with plain unlabelled volumes between them.
- * The plain ones stand for topics still to come, and give way as topics are added.
+ * Lines up a shelf: the items spread out, with plain unlabelled things between them.
+ * The plain ones stand for items still to come, and give way as items are added.
  */
-export function arrangeShelf(shelfId: string, seed: number): { topics: TopicPlace[]; blanks: BookPlace[] } {
+export function arrangeShelf(shelfId: string, seed: number): { items: ItemPlace[]; blanks: Place[] } {
   const rand = random(seed * 977)
+  const between = ([from, to]: Range) => from + rand() * (to - from)
   const inner = RACK.width - RACK.side * 2 - 0.06
-  const list = topicsOn(shelfId)
-  const real = list.map((topic) => ({
-    topic,
-    thickness: Math.min(0.2, 0.095 + minutesOf(topic) * 0.0017),
-    height: 0.57 + rand() * 0.09,
-    depth: 0.31,
-    lean: 0,
-    seed: rand(),
-    x: 0,
-  }))
-  const paper = real.reduce((sum, b) => sum + b.thickness, 0)
-  const squeeze = Math.min(1, (inner - real.length * GAP) / paper)
-  for (const b of real) b.thickness *= squeeze
-  const wanted = paper * squeeze + real.length * GAP
+  const { faceOut = false, thickness, height, depth, peek = 0, blank } = FORMS[shelfById(shelfId)!.rack.kind]
+  const list = itemsOn(shelfId)
 
-  const blanks: BookPlace[] = []
+  const real = list.map((item, i) => {
+    const thick = thickness[0] + (Math.min(LONGEST, item.minutes ?? 0) / LONGEST) * (thickness[1] - thickness[0])
+    const tall = between(height)
+    return {
+      item, faceOut, depth, thickness: thick, height: tall, width: faceOut ? depth + peek : thick, lean: 0, seed: rand(), x: 0,
+      // On a crowded shelf, things that face forward overlap, so each stands a little behind the one before.
+      z: faceOut ? BOOK_FRONT - (Math.sin(LEAN_BACK) * tall) / 2 - 0.02 - (i / Math.max(6, list.length)) * 0.15 : BOOK_FRONT - depth / 2,
+    }
+  })
+  const total = real.reduce((sum, b) => sum + b.width + GAP, 0)
+  if (total > inner) {
+    // Covers overlap, and only the last one shows in full. Spines get thinner instead.
+    const covered = (inner - depth - peek) / (real.length - 1) - GAP
+    const squeeze = (inner - real.length * GAP) / (total - real.length * GAP)
+    real.forEach((b, i) => {
+      if (!faceOut) b.thickness = b.width *= squeeze
+      else if (i < real.length - 1) b.width = covered
+    })
+  }
+  const wanted = Math.min(inner, total)
+
+  const blanks: Place[] = []
   const run = Math.max(0, inner - wanted) / (real.length + 1)
   let x = -inner / 2
   const fill = (end: number) => {
     // Leave the odd gap, so the shelf looks used.
     if (rand() < 0.45) x += 0.05 + rand() * 0.07
     while (true) {
-      const thickness = 0.045 + rand() * 0.05
-      if (x + thickness > end) break
-      blanks.push({ x: x + thickness / 2, thickness, height: 0.42 + rand() * 0.14, depth: 0.25, lean: 0, seed: rand() })
-      x += thickness + GAP
+      const width = between(blank.thickness)
+      if (x + width > end) break
+      blanks.push({ x: x + width / 2, width, thickness: width, height: between(blank.height), depth: blank.depth, lean: 0, seed: rand() })
+      x += width + GAP * Math.min(1, width / 0.045)
     }
     const last = blanks.at(-1)
     if (last && end - x > 0.035 && x - last.x < 0.1) last.lean = -Math.min(0.14, (end - x) / last.height)
@@ -138,9 +172,9 @@ export function arrangeShelf(shelfId: string, seed: number): { topics: TopicPlac
   }
   for (const b of real) {
     fill(x + run)
-    b.x = x + b.thickness / 2
-    x += b.thickness + GAP
+    b.x = x + (faceOut ? depth : b.width) / 2
+    x += b.width + GAP
   }
   fill(inner / 2)
-  return { topics: real, blanks }
+  return { items: real, blanks }
 }

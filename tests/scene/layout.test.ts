@@ -1,28 +1,33 @@
 import { Ray } from 'three'
 import { describe, expect, test } from 'vitest'
-import { allShelves, library, topicsOn } from '../../src/library'
-import { arrangeShelf, lookAlong, RACK, RACK_SLOTS, ROOM, roomCamera, shelfCamera, shelfDistance, shelfSlide, type BookPlace } from '../../src/scene/layout'
+import { allShelves, library, itemsOn } from '../../src/library'
+import { arrangeShelf, lookAlong, RACK, RACK_SLOTS, ROOM, roomCamera, shelfCamera, shelfDistance, shelfSlide, type ItemPlace, type Place } from '../../src/scene/layout'
 
 const inner = RACK.width - RACK.side * 2
-const edges = (b: BookPlace) => [b.x - b.thickness / 2, b.x + b.thickness / 2]
+const edges = (b: Place | ItemPlace) => {
+  const left = b.x - ('faceOut' in b && b.faceOut ? b.depth : b.width) / 2
+  return [left, left + b.width]
+}
 
 describe('arrangeShelf', () => {
-  test.each(allShelves.map((s, i) => [s.id, i + 1]))('%s: books stay inside and do not overlap', (id, seed) => {
-    const { topics, blanks } = arrangeShelf(id as string, seed as number)
-    expect(topics).toHaveLength(topicsOn(id as string).length)
-    const placed = [...topics, ...blanks].map(edges).sort((a, b) => a[0] - b[0])
+  test.each(allShelves.map((s, i) => [s.id, i + 1]))('%s: things stay inside and do not overlap', (id, seed) => {
+    const { items, blanks } = arrangeShelf(id as string, seed as number)
+    expect(items).toHaveLength(itemsOn(id as string).length)
+    const placed = [...items, ...blanks].map(edges).sort((a, b) => a[0] - b[0])
     expect(placed[0][0]).toBeGreaterThanOrEqual(-inner / 2)
     expect(placed.at(-1)![1]).toBeLessThanOrEqual(inner / 2)
     for (let i = 1; i < placed.length; i++) expect(placed[i][0]).toBeGreaterThanOrEqual(placed[i - 1][1])
   })
 
-  test('a crowded shelf still fits', () => {
-    const shelf = topicsOn('space')
+  test.each(library.racks.map((r) => [r.kind, r.shelves[0].id]))('a crowded %s shelf still fits', (_, id) => {
+    const shelf = itemsOn(id)
     const added = Array.from({ length: 40 }, () => shelf[0])
     shelf.push(...added)
-    const { topics } = arrangeShelf('space', 1)
+    const { items } = arrangeShelf(id, 1)
     shelf.length -= added.length
-    expect(edges(topics.at(-1)!)[1]).toBeLessThanOrEqual(inner / 2 + 1e-6)
+    const last = items.at(-1)!
+    expect(last.x + (last.faceOut ? last.depth : last.thickness) / 2).toBeLessThanOrEqual(inner / 2 + 1e-6)
+    expect(Math.min(...items.map((i) => i.z - i.thickness / 2))).toBeGreaterThan(0)
   })
 })
 
@@ -35,7 +40,7 @@ test('racks on the same wall stand clear of each other, the window and the ends'
     expect(spans[0][0]).toBeGreaterThan(-ROOM.half)
     expect(spans.at(-1)![1]).toBeLessThan(ROOM.half)
   }
-  expect(RACK_SLOTS).toHaveLength(6)
+  expect(RACK_SLOTS).toHaveLength(5)
 })
 
 test.each([0.45, 1, 1.78, 2.4])('cameras stay on the open side of the walls at width/height %d', (aspect) => {
@@ -62,6 +67,6 @@ test('looking at the open floor finds no shelf', () => {
   expect(point.y).toBeCloseTo(0)
 })
 
-test('every topic sits on a shelf that exists', () => {
-  expect(allShelves.flatMap((s) => topicsOn(s.id))).toHaveLength(library.topics.length)
+test('every item sits on a shelf that exists', () => {
+  expect(allShelves.flatMap((s) => itemsOn(s.id))).toHaveLength(library.items.length)
 })

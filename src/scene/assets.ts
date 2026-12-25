@@ -7,6 +7,7 @@ import firelightUrl from '../assets/room/firelight.webp'
 import floorUrl from '../assets/room/floor.webp'
 import logEndUrl from '../assets/room/log_end.webp'
 import modelUrl from '../assets/room/room.glb?url'
+import paintingUrl from '../assets/room/painting.webp'
 import rugUrl from '../assets/room/rug.webp'
 import stoneUrl from '../assets/room/stone.webp'
 import woodUrl from '../assets/room/wood.webp'
@@ -39,14 +40,14 @@ async function surface(url: string) {
 
 /** Has to finish before the scene is drawn, because the scene reads `assets` directly. */
 export async function loadAssets() {
-  const [model, daylight, firelight, bookLight, wood, floor, stone, fabric, logEnd, rug] = await Promise.all([
+  const [model, daylight, firelight, bookLight, wood, floor, stone, fabric, logEnd, rug, painting] = await Promise.all([
     fetch(modelUrl).then((r) => r.arrayBuffer()).then((data) => new GLTFLoader().parseAsync(data, '')),
     picture(daylightUrl), picture(firelightUrl), picture(bookLightUrl),
-    ...[woodUrl, floorUrl, stoneUrl, fabricUrl, logEndUrl, rugUrl].map(surface),
+    ...[woodUrl, floorUrl, stoneUrl, fabricUrl, logEndUrl, rugUrl, paintingUrl].map(surface),
   ])
   const parts: RoomAssets['parts'] = {}
   model.scene.traverse((o) => {
     if (o instanceof Mesh) parts[o.name] = o.geometry
   })
-  assets = { parts, daylight, firelight, bookLight, pictures: { wood, floor, stone, fabric, log_end: logEnd, rug } }
+  assets = { parts, daylight, firelight, bookLight, pictures: { wood, floor, stone, fabric, log_end: logEnd, rug, painting } }
 }

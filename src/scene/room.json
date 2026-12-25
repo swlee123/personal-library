@@ -8,9 +8,9 @@
     { "wall": "left", "along": -3.0 },
     { "wall": "back", "along": 1.48 },
     { "wall": "left", "along": 1.76 },
-    { "wall": "back", "along": 3.38 },
     { "wall": "left", "along": 3.66 }
   ],
   "window": { "from": -1.86, "to": 0.66, "bottom": 0.42, "top": 3.2 },
+  "sideboard": 3.42,
   "fire": { "x": -2.76, "z": -4.16, "floor": 0.24 }
 }

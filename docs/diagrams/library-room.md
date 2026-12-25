@@ -5,14 +5,15 @@
 ```mermaid
 flowchart LR
   room[Room with the fire] -->|click a shelf| shelf[Close to a shelf]
-  shelf -->|click a book| book[Open book]
-  room -->|All books: search| book
-  link[Shared link] --> book
-  book -->|put back| shelf
+  shelf -->|click an item| item[Open item]
+  room -->|Full list: search| item
+  link[Shared link] --> item
+  item -->|related item| item
+  item -->|put back| shelf
   shelf -->|back| room
 ```
 
-## Where the books come from
+## Where the items come from
 
 ```mermaid
 flowchart LR
@@ -31,6 +32,6 @@ flowchart LR
   sizes[src/scene/room.json] --> script[scripts/build_room.py: model, sun, sky, fire] --> files[src/assets/room: model and light images]
   sizes --> site[Room in the browser]
   files --> site
-  data[content/library.json] --> books[Books and signs] --> site
-  files -->|light at each shelf| books
+  data[content/library.json] --> things[Items and signs] --> site
+  files -->|light at each shelf| things
 ```

@@ -44,7 +44,7 @@ export default function Scene({ view, hovered, still, onHover, onPick, onReady }
               key={rack.id} rack={rack} index={i} slide={slide} onHover={onHover} onPick={onPick}
               activeShelf={here ? view.shelf!.id : undefined}
               hovered={ownsHover ? hovered : undefined}
-              openTopic={here ? view.topic?.id : undefined}
+              openItem={here ? view.item?.id : undefined}
             />
           )
         })}

@@ -17,10 +17,11 @@ test('accepts the library in the repository', () => {
 })
 
 test.each<[string, (lib: any) => void, string]>([
-  ['a repeated id', (l) => { l.topics[1].id = l.topics[0].id }, 'used twice'],
-  ['a missing shelf', (l) => { l.topics[0].shelf = 'nowhere' }, 'does not exist'],
-  ['a script link', (l) => { l.topics[0].items[0].url = 'javascript:alert(1)' }, 'not a web address'],
-  ['a topic without items', (l) => { l.topics[0].items = [] }, 'at least one saved item'],
+  ['a repeated id', (l) => { l.items[1].id = l.items[0].id }, 'used twice'],
+  ['a missing shelf', (l) => { l.items[0].shelf = 'nowhere' }, 'does not exist'],
+  ['a script link', (l) => { l.items[0].url = 'javascript:alert(1)' }, 'not a web address'],
+  ['an unknown category', (l) => { l.racks[0].kind = 'song' }, 'unknown kind'],
+  ['a sixth rack', (l) => { l.racks.push({ ...l.racks[0], id: 'extra', shelves: [] }) }, 'space for 5 racks'],
 ])('refuses %s', (_, change, message) => {
   const result = check(change)
   expect(result.status).toBe(1)

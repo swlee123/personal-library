@@ -134,6 +134,17 @@ def rug_picture(size=1024):
     return color * wool[..., None]
 
 
+def painting_picture(size=512):
+    v, u = np.mgrid[0:size, 0:size] / size
+    color = shade(v * 1.5, (96, 148, 172), (244, 206, 150))
+    sun = np.hypot(u - 0.66, (v - 0.4) * 0.72) < 0.055
+    color[sun] = (255, 240, 200)
+    for base, height, waves, tint in [(0.55, 0.075, 1.6, (139, 163, 154)), (0.65, 0.065, 2.3, (95, 130, 114)), (0.77, 0.055, 1.2, (59, 97, 80)), (0.9, 0.035, 2.8, (36, 68, 58))]:
+        ridge = base - np.sin(u * waves * 5 + waves) * height - np.sin(u * waves * 13) * height * 0.25
+        color[v > ridge] = tint
+    return color
+
+
 PICTURES = {
     "wood": lambda: shade(wood_tone(1024, 10), (120, 92, 68), (255, 238, 214)),
     "floor": floor_picture,
@@ -141,9 +152,10 @@ PICTURES = {
     "fabric": fabric_picture,
     "log_end": log_end_picture,
     "rug": rug_picture,
+    "painting": painting_picture,
 }
 # Metres covered by one copy of each picture.
-TILE = {"wood": 1.0, "floor": 1.6, "stone": 0.9, "fabric": 0.5, "log_end": 1.0, "rug": 1.0, "plain": 1.0}
+TILE = {"wood": 1.0, "floor": 1.6, "stone": 0.9, "fabric": 0.5, "log_end": 1.0, "rug": 1.0, "painting": 1.0, "plain": 1.0}
 
 
 # --- Modelling. Parts collect into one mesh per material, with colour stored at the corners.
@@ -513,6 +525,48 @@ def build_sitting_corner():
     add(lathe([(0, 0), (0.036, 0), (0.042, 0.09), (0.038, 0.09), (0.033, 0.075), (0, 0.075)], 22), "plain", "#e7e1d6", table @ place((0.14, 0.46, -0.06)))
 
 
+def build_sideboard():
+    at = place((room["sideboard"], 0, -HALF + 0.03))
+    wide, deep, low, high = 1.7, 0.42, 0.16, 0.78
+
+    def piece(size, where, color=WALNUT, grain=0, bevel=0.006):
+        add(box(size, bevel), "wood", color, at @ place(where), grain=grain, vary=0.08)
+
+    piece((wide, high - low, deep), (0, (high + low) / 2, deep / 2))
+    piece((wide + 0.06, 0.035, deep + 0.04), (0, high + 0.0175, deep / 2 + 0.01), OAK)
+    for i in range(3):
+        for row in range(2):
+            x, y = (i - 1) * (wide / 3), low + (row + 0.5) * (high - low) / 2
+            piece((wide / 3 - 0.02, (high - low) / 2 - 0.02, 0.02), (x, y, deep + 0.008), OAK)
+            add(box((0.11, 0.014, 0.02), 0.005), "plain", BRASS, at @ place((x, y, deep + 0.028)))
+    for sx in (-1, 1):
+        for sz in (0.06, deep - 0.06):
+            add(cylinder(0.024, 0.014, low, 12), "wood", DARK, at @ place((sx * (wide / 2 - 0.1), low / 2, sz)))
+
+    top = high + 0.035
+    player = at @ place((-0.42, top, deep / 2 + 0.01))
+    add(box((0.46, 0.1, 0.34), 0.012), "wood", DARK, player @ place((0, 0.06, 0)), grain=0)
+    add(cylinder(0.145, 0.145, 0.012, 40), "plain", "#17161a", player @ place((-0.06, 0.118, 0)))
+    add(cylinder(0.05, 0.05, 0.014, 24), "plain", "#b07d22", player @ place((-0.06, 0.119, 0)))
+    add(box((0.012, 0.012, 0.2), 0.003), "plain", BRASS, player @ place((0.15, 0.135, 0.02), (0, 0.35, 0)))
+    vase = at @ place((0.5, top, deep / 2))
+    add(lathe([(0, 0), (0.05, 0), (0.085, 0.09), (0.07, 0.18), (0.035, 0.23), (0.045, 0.26), (0.036, 0.26), (0.03, 0.22), (0, 0.2)], 28), "plain", "#c8b49a", vase)
+    for i in range(9):
+        a = i * 2.4
+        stem = vase @ place((0, 0.24, 0), (math.cos(a) * 0.35, 0, math.sin(a) * 0.35))
+        add(cylinder(0.003, 0.004, 0.36, 6), "plain", "#8a6a45", stem @ place((0, 0.18, 0)))
+        add(cushion(0.045, 0.09, 0.035, 4), "plain", rng.choice(["#d9c39a", "#c99a68", "#e6d6b8"]), stem @ place((0, 0.38, 0)))
+
+    frame = at @ place((0, 2.1, 0.02))
+    pw, ph = 1.3, 0.94
+    for s in (-1, 1):
+        add(box((pw + 0.14, 0.07, 0.05), 0.008), "wood", OAK, frame @ place((0, s * (ph / 2 + 0.035), 0.01)), grain=0)
+        add(box((0.07, ph, 0.05), 0.008), "wood", OAK, frame @ place((s * (pw / 2 + 0.035), 0, 0.01)))
+    sheet = bmesh.new()
+    sheet.faces.new([sheet.verts.new(c) for c in ((-0.5, -0.5, 0), (0.5, -0.5, 0), (0.5, 0.5, 0), (-0.5, 0.5, 0))])
+    add(sheet, "painting", "#ffffff", frame @ place((0, 0, 0.008)) @ Matrix.Diagonal((pw, ph, 1, 1)), fit=(0, 1, 1))
+
+
 def build_tree():
     at = place((-HALF + 0.72, 0, 0.42))
     add(lathe([(0, 0.0), (0.17, 0), (0.23, 0.4), (0.25, 0.42), (0.25, 0.45), (0.215, 0.45), (0.21, 0.4), (0, 0.4)], 32), "plain", "#4b4f5c", at)
@@ -728,6 +782,7 @@ def main():
     build_logs()
     build_sitting_corner()
     build_table()
+    build_sideboard()
     build_tree()
 
     hidden = split_hidden()
@@ -809,7 +864,7 @@ def main():
         catchers.hide_render, stand_ins.hide_render = True, False
         room_light = bake(models, size, samples)
         catchers.hide_render, stand_ins.hide_render = False, True
-        return room_light, bake([catchers], (384, 192), samples * 2)
+        return room_light, bake([catchers], (64 * len(room["racks"]), 192), samples * 2)
 
     sky.inputs["Strength"].default_value = 0.55
     for thing in fire:

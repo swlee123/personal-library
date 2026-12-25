@@ -1,10 +1,11 @@
 import type { ThreeEvent } from '@react-three/fiber'
 import { memo, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { Color, InstancedMesh, Object3D } from 'three'
-import type { Rack as RackData, Topic } from '../library'
-import { Book, bookGeometry, PAPER } from './Book'
-import { arrangeShelf, BOOK_FRONT, RACK, RACK_BOX, RACK_SLOTS, RACK_TOP, shelfAtHeight, shelfFloor, type BookPlace } from './layout'
+import type { Item, Kind, Rack as RackData } from '../library'
+import { arrangeShelf, BOOK_FRONT, RACK, RACK_BOX, RACK_SLOTS, RACK_TOP, shelfAtHeight, shelfFloor, type Place } from './layout'
 import { bookMaterial, glowMaterial, shelfLight, type ShelfLight } from './lit'
+import { shapes } from './shapes'
+import { PAPER, ShelfItem } from './ShelfItem'
 import { signTexture } from './textures'
 
 const { width: W, depth: D, shelfHeight, board } = RACK
@@ -14,9 +15,9 @@ export interface RackProps {
   index: number
   /** The shelf being looked at, if it is on this rack. */
   activeShelf?: string
-  /** The shelf or topic under the pointer, or focused by keyboard. */
+  /** The shelf or item under the pointer, or focused by keyboard. */
   hovered?: string
-  openTopic?: string
+  openItem?: string
   slide: RefObject<number>
   onHover: (id?: string) => void
   onPick: (id: string) => void
@@ -24,7 +25,7 @@ export interface RackProps {
 
 export const isClick = (e: ThreeEvent<MouseEvent>) => e.delta < 10
 
-export const Rack = memo(function Rack({ rack, index, activeShelf, hovered, openTopic, slide, onHover, onPick }: RackProps) {
+export const Rack = memo(function Rack({ rack, index, activeShelf, hovered, openItem, slide, onHover, onPick }: RackProps) {
   const slot = RACK_SLOTS[index]
   return (
     <group position={slot.position} rotation-y={slot.rotation}>
@@ -32,8 +33,8 @@ export const Rack = memo(function Rack({ rack, index, activeShelf, hovered, open
       {!activeShelf && <WholeRack index={index} onHover={onHover} onPick={onPick} />}
       {rack.shelves.map((shelf, i) => (
         <Shelf
-          key={shelf.id} id={shelf.id} name={shelf.name} color={rack.color} rackIndex={index} index={i} seed={index * 3 + i + 1}
-          active={activeShelf === shelf.id} hovered={hovered} openTopic={openTopic} slide={slide} onHover={onHover} onPick={onPick}
+          key={shelf.id} id={shelf.id} name={shelf.name} kind={rack.kind} color={rack.color} rackIndex={index} index={i} seed={index * 3 + i + 1}
+          active={activeShelf === shelf.id} hovered={hovered} openItem={openItem} slide={slide} onHover={onHover} onPick={onPick}
         />
       ))}
     </group>
@@ -70,6 +71,7 @@ function Sign({ name, index }: { name: string; index: number }) {
 interface ShelfProps extends Omit<RackProps, 'rack' | 'index' | 'activeShelf'> {
   id: string
   name: string
+  kind: Kind
   color: string
   rackIndex: number
   index: number
@@ -77,20 +79,20 @@ interface ShelfProps extends Omit<RackProps, 'rack' | 'index' | 'activeShelf'> {
   active: boolean
 }
 
-function Shelf({ id, name, color, rackIndex, index, seed, active, hovered, openTopic, slide, onHover, onPick }: ShelfProps) {
-  const { topics, blanks } = useMemo(() => arrangeShelf(id, seed), [id, seed])
+function Shelf({ id, name, kind, color, rackIndex, index, seed, active, hovered, openItem, slide, onHover, onPick }: ShelfProps) {
+  const { items, blanks } = useMemo(() => arrangeShelf(id, seed), [id, seed])
   const light = useMemo(() => shelfLight(rackIndex, index), [rackIndex, index])
   const plate = useMemo(() => bookMaterial(light, '#ffffff', signTexture(name, 'brass')), [light, name])
   const glow = useMemo(() => glowMaterial('#ffab52', 0.55), [])
   const floor = shelfFloor(index)
   const lit = hovered === id && !active
 
-  const pick = (e: ThreeEvent<MouseEvent>, topic?: Topic) => {
+  const pick = (e: ThreeEvent<MouseEvent>, item?: Item) => {
     e.stopPropagation()
     if (!isClick(e)) return
-    // From across the room a click walks up to the shelf. Up close it takes the book.
+    // From across the room a click walks up to the shelf. Up close it takes the thing itself.
     if (!active) onPick(id)
-    else if (topic) onPick(topic.id)
+    else if (item) onPick(item.id)
   }
 
   return (
@@ -104,14 +106,14 @@ function Shelf({ id, name, color, rackIndex, index, seed, active, hovered, openT
         <planeGeometry args={[W, shelfHeight]} />
       </mesh>
       <sprite position={[0, 0.32, D + 0.1]} material={glow} visible={lit} scale={[3, 1.6, 1]} raycast={() => null} />
-      <Blanks places={blanks} color={color} light={light} />
-      {topics.map((place) => (
-        <Book
-          key={place.topic.id} place={place} color={color} light={light} slide={slide}
-          raised={active && hovered === place.topic.id} open={openTopic === place.topic.id}
-          onPoint={(e) => { e.stopPropagation(); onHover(active ? place.topic.id : id) }}
+      <Blanks places={blanks} kind={kind} color={color} light={light} />
+      {items.map((place) => (
+        <ShelfItem
+          key={place.item.id} place={place} kind={kind} color={color} light={light} slide={slide}
+          raised={active && hovered === place.item.id} open={openItem === place.item.id}
+          onPoint={(e) => { e.stopPropagation(); onHover(active ? place.item.id : id) }}
           onOut={() => onHover(undefined)}
-          onClick={(e) => pick(e, place.topic)}
+          onClick={(e) => pick(e, place.item)}
         />
       ))}
       <mesh position={[0, -board / 2, D + 0.001]} material={plate}><planeGeometry args={[0.36, 0.0506]} /></mesh>
@@ -119,10 +121,21 @@ function Shelf({ id, name, color, rackIndex, index, seed, active, hovered, openT
   )
 }
 
-// Instanced because the room holds a few hundred of these.
-function Blanks({ places, color, light }: { places: BookPlace[]; color: string; light: ShelfLight }) {
-  const cloth = useMemo(() => bookMaterial(light, '#ffffff'), [light])
-  const paper = useMemo(() => bookMaterial(light, PAPER), [light])
+type Hsl = [hue: number, saturation: number, lightness: number]
+
+const accent = ({ h, s }: { h: number; s: number }, seed: number): Hsl => [h, s * 0.5, 0.15 + (seed - 0.62) * 0.25]
+const BLANK_COLORS: Record<Kind, (own: { h: number; s: number }, seed: number) => Hsl> = {
+  book: (own, seed) => (seed > 0.62 ? accent(own, seed) : [0.055 + seed * 0.04, 0.38, 0.13 + seed * 0.2]),
+  article: (own, seed) => (seed > 0.7 ? [own.h, own.s * 0.6, 0.2 + seed * 0.15] : [0.1, 0.25, 0.42 + seed * 0.35]),
+  video: (own, seed) => (seed > 0.8 ? [own.h, own.s * 0.5, 0.12] : [0.75, 0.06, 0.03 + seed * 0.04]),
+  podcast: (_, seed) => [seed * 7 % 1, 0.28, 0.1 + (seed * 3 % 1) * 0.22],
+  repo: (own, seed) => (seed > 0.62 ? accent(own, seed) : [0.6, 0.08, 0.1 + seed * 0.3]),
+}
+
+// Instanced because the room holds hundreds of these.
+function Blanks({ places, kind, color, light }: { places: Place[]; kind: Kind; color: string; light: ShelfLight }) {
+  const outside = useMemo(() => bookMaterial(light, '#ffffff'), [light])
+  const inside = useMemo(() => bookMaterial(light, PAPER), [light])
   const covers = useRef<InstancedMesh>(null)
   const pages = useRef<InstancedMesh>(null)
 
@@ -140,20 +153,21 @@ function Blanks({ places, color, light }: { places: BookPlace[]; color: string; 
       at.scale.set(b.thickness * 0.8, b.height * 0.97, b.depth * 0.8)
       at.translateZ(-b.depth * 0.05)
       at.updateMatrix()
-      pages.current!.setMatrixAt(i, at.matrix)
-      if (b.seed > 0.62) tint.setHSL(own.h, own.s * 0.5, 0.15 + (b.seed - 0.62) * 0.25)
-      else tint.setHSL(0.055 + b.seed * 0.04, 0.38, 0.13 + b.seed * 0.2)
-      covers.current!.setColorAt(i, tint)
+      pages.current?.setMatrixAt(i, at.matrix)
+      covers.current!.setColorAt(i, tint.setHSL(...BLANK_COLORS[kind](own, b.seed)))
     })
-    for (const mesh of [covers.current!, pages.current!]) mesh.instanceMatrix.needsUpdate = true
+    covers.current!.instanceMatrix.needsUpdate = true
+    if (pages.current) pages.current.instanceMatrix.needsUpdate = true
     covers.current!.instanceColor!.needsUpdate = true
-  }, [places, color])
+  }, [places, kind, color])
 
   if (!places.length) return null
+  const bound = kind === 'book' || kind === 'repo'
+  const shape = kind === 'book' ? shapes.book : kind === 'repo' ? shapes.binder : shapes.box
   return (
     <group>
-      <instancedMesh key={`c${places.length}`} ref={covers} args={[bookGeometry.shell, cloth, places.length]} raycast={() => null} />
-      <instancedMesh key={`p${places.length}`} ref={pages} args={[bookGeometry.box, paper, places.length]} raycast={() => null} />
+      <instancedMesh key={`c${places.length}`} ref={covers} args={[shape, outside, places.length]} raycast={() => null} />
+      {bound && <instancedMesh key={`p${places.length}`} ref={pages} args={[shapes.box, inside, places.length]} raycast={() => null} />}
     </group>
   )
 }

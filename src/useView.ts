@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { shelfById, topicById, type PlacedShelf, type Topic } from './library'
+import { shelfById, itemById, type PlacedShelf, type Item } from './library'
 
 const ROOM = 'room'
 
 /** What the visitor is looking at. No shelf means the whole room. */
-export interface View { shelf?: PlacedShelf; topic?: Topic }
+export interface View { shelf?: PlacedShelf; item?: Item }
 
 /** The address after # follows the view, so Back works and any book can be linked to. */
 export function useView(): [View, (id?: string) => void] {
@@ -21,8 +21,8 @@ export function useView(): [View, (id?: string) => void] {
   }, [])
 
   const view = useMemo<View>(() => {
-    const topic = topicById(place)
-    return { topic, shelf: shelfById(topic?.shelf ?? place) }
+    const item = itemById(place)
+    return { item, shelf: shelfById(item?.shelf ?? place) }
   }, [place])
 
   const go = useCallback((id = ROOM) => {

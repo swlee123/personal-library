@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { allShelves, library, shelfById, topicById, topicsOn } from './library'
+import { allShelves, library, itemById, itemsOn, shelfById, type PlacedShelf } from './library'
 import { Catalogue } from './ui/Catalogue'
-import { OpenBook } from './ui/OpenBook'
+import { OpenItem } from './ui/OpenItem'
 import { useView } from './useView'
 
 // The spines are painted with this font, so it has to be there before the room is built.
@@ -51,7 +51,7 @@ export function App() {
   const [opened, setOpened] = useState<string>()
   const [canDraw3D, setCanDraw3D] = useState(hasWebGL)
   const still = useReducedMotion()
-  const { shelf, topic } = view
+  const { shelf, item } = view
 
   const onFail = useCallback(() => setCanDraw3D(false), [])
   const onReady = useCallback(() => setReady(true), [])
@@ -61,20 +61,20 @@ export function App() {
     go(id)
   }, [go])
 
-  // Let the book leave its shelf before its pages appear.
+  // Let the thing leave its shelf before its pages appear.
   const lastShelf = useRef(shelf?.id)
   useEffect(() => {
     const walked = lastShelf.current !== shelf?.id
     lastShelf.current = shelf?.id
     setOpened(undefined)
-    if (!topic || (canDraw3D && !ready)) return
-    const timer = setTimeout(() => setOpened(topic.id), still || !canDraw3D ? 0 : walked ? 1500 : 1050)
+    if (!item || (canDraw3D && !ready)) return
+    const timer = setTimeout(() => setOpened(item.id), still || !canDraw3D ? 0 : walked ? 1500 : 1050)
     return () => clearTimeout(timer)
-  }, [topic, shelf, ready, still, canDraw3D])
+  }, [item, shelf, ready, still, canDraw3D])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (topic || e.target instanceof HTMLInputElement) return
+      if (item || e.target instanceof HTMLInputElement) return
       if (e.key === 'Escape') {
         if (listOpen) setListOpen(false)
         else if (shelf) go()
@@ -85,17 +85,17 @@ export function App() {
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
-  }, [shelf, topic, listOpen, go])
+  }, [shelf, item, listOpen, go])
 
-  const books = shelf ? topicsOn(shelf.id) : []
-  const at = topic ? books.indexOf(topic) : -1
-  const book = topic && shelf && opened === topic.id && (
-    <OpenBook
-      key={topic.id} topic={topic} shelf={shelf} previous={books[at - 1]} next={books[at + 1]}
+  const neighbours = shelf ? itemsOn(shelf.id) : []
+  const at = item ? neighbours.indexOf(item) : -1
+  const pages = item && shelf && opened === item.id && (
+    <OpenItem
+      key={item.id} item={item} shelf={shelf} previous={neighbours[at - 1]} next={neighbours[at + 1]}
       onPick={pick} onClose={() => go(shelf.id)}
     />
   )
-  const sample = library.sample && <p className="sample">Sample books, to show how it works</p>
+  const sample = library.sample && <p className="sample">Sample items, to show how it works</p>
 
   if (!canDraw3D) {
     return (
@@ -104,13 +104,15 @@ export function App() {
         <p>The 3D room can’t be shown here, so this is everything on the shelves.</p>
         {sample}
         <Catalogue onPick={pick} />
-        {book}
+        {pages}
       </main>
     )
   }
 
-  const pointed = hovered ? (shelfById(hovered) ?? topicById(hovered)) : undefined
+  const pointed = hovered ? (shelfById(hovered) ?? itemById(hovered)) : undefined
   const neighbour = (step: number) => allShelves[(allShelves.indexOf(shelf!) + step + allShelves.length) % allShelves.length]
+
+  const nameOf = (s: PlacedShelf) => `${s.rack.name} on ${s.name.toLowerCase()}`
 
   return (
     <main className="room">
@@ -127,31 +129,31 @@ export function App() {
           {sample}
         </div>
         <button aria-expanded={listOpen} aria-controls="list" onClick={() => setListOpen(!listOpen)}>
-          {listOpen ? 'Close list' : 'All books'}
+          {listOpen ? 'Close list' : 'Full list'}
         </button>
       </header>
 
       {listOpen && <aside id="list"><Catalogue onPick={pick} /></aside>}
 
-      {ready && !topic && (
+      {ready && !item && (
         <footer className={shelf ? 'close-up' : ''}>
           {shelf ? (
             <>
               <div className="steps">
                 <button onClick={() => go()}>Back to the room</button>
-                <button aria-label={`Previous shelf, ${neighbour(-1).name}`} onClick={() => go(neighbour(-1).id)}>‹</button>
-                <h2>{shelf.name}<small>{shelf.rack.name}</small></h2>
-                <button aria-label={`Next shelf, ${neighbour(1).name}`} onClick={() => go(neighbour(1).id)}>›</button>
+                <button aria-label={`Previous shelf, ${nameOf(neighbour(-1))}`} onClick={() => go(neighbour(-1).id)}>‹</button>
+                <h2>{shelf.rack.name}<small>{shelf.name}</small></h2>
+                <button aria-label={`Next shelf, ${nameOf(neighbour(1))}`} onClick={() => go(neighbour(1).id)}>›</button>
               </div>
               <ul className="titles" style={{ '--cloth': shelf.rack.color } as React.CSSProperties}>
-                {books.map((b) => (
-                  <li key={b.id}>
+                {neighbours.map((i) => (
+                  <li key={i.id}>
                     <button
-                      className={hovered === b.id ? 'on' : ''} onClick={() => pick(b.id)}
-                      onFocus={() => setHovered(b.id)} onBlur={() => setHovered(undefined)}
-                      onPointerEnter={() => setHovered(b.id)} onPointerLeave={() => setHovered(undefined)}
+                      className={hovered === i.id ? 'on' : ''} onClick={() => pick(i.id)}
+                      onFocus={() => setHovered(i.id)} onBlur={() => setHovered(undefined)}
+                      onPointerEnter={() => setHovered(i.id)} onPointerLeave={() => setHovered(undefined)}
                     >
-                      {b.title}
+                      {i.title}
                     </button>
                   </li>
                 ))}
@@ -160,13 +162,13 @@ export function App() {
           ) : (
             <p className="hint">
               {pointed && 'rack' in pointed
-                ? <><strong>{pointed.name}</strong> in {pointed.rack.name}</>
+                ? <><strong>{pointed.rack.name}</strong> on {pointed.name.toLowerCase()}</>
                 : 'Click a shelf, or scroll in on it, to walk up to it. Drag to turn the room.'}
             </p>
           )}
         </footer>
       )}
-      {book}
+      {pages}
     </main>
   )
 }

@@ -1,45 +1,42 @@
 import data from '../content/library.json'
 
-export type ItemKind = 'article' | 'link' | 'screenshot' | 'video' | 'podcast'
+export type Kind = 'book' | 'article' | 'video' | 'podcast' | 'repo'
 
-export interface SavedItem {
-  kind: ItemKind
-  title: string
-  source: string
-  url?: string
-  /** YYYY-MM-DD */
-  savedAt: string
-  /** Reading, watching or listening time. More minutes make a thicker book. */
-  minutes: number
-}
-
-export interface Topic {
+export interface Item {
   id: string
   shelf: string
   title: string
+  /** Author, channel, magazine, host or GitHub owner. */
+  by: string
+  url?: string
+  /** YYYY-MM-DD */
+  addedAt: string
+  /** Reading, watching or listening time. More minutes make a thicker book. */
+  minutes?: number
   summary: string
   points: string[]
   note?: string
+  /** Items that share a tag point to each other, across categories. */
   tags: string[]
-  items: SavedItem[]
 }
 
 export interface Shelf { id: string; name: string }
-export interface Rack { id: string; name: string; color: string; shelves: Shelf[] }
+/** Each rack holds one category, and its kind decides what the things on it look like. */
+export interface Rack { id: string; name: string; kind: Kind; color: string; shelves: Shelf[] }
 
 export interface Library {
-  /** True while the shelves hold example topics. The site then says so. */
+  /** True while the shelves hold example items. The site then says so. */
   sample?: boolean
   racks: Rack[]
-  topics: Topic[]
+  items: Item[]
 }
 
 export const library = data as Library
 
-const topicsById = new Map(library.topics.map((t) => [t.id, t]))
-const topicsByShelf = new Map<string, Topic[]>()
-for (const topic of library.topics) {
-  topicsByShelf.set(topic.shelf, [...(topicsByShelf.get(topic.shelf) ?? []), topic])
+const itemsById = new Map(library.items.map((i) => [i.id, i]))
+const itemsByShelf = new Map<string, Item[]>()
+for (const item of library.items) {
+  itemsByShelf.set(item.shelf, [...(itemsByShelf.get(item.shelf) ?? []), item])
 }
 
 /** Every shelf in walking order, with where it sits in the room. */
@@ -48,13 +45,32 @@ export const allShelves = library.racks.flatMap((rack, rackIndex) =>
 )
 export type PlacedShelf = (typeof allShelves)[number]
 
-export const topicById = (id: string) => topicsById.get(id)
-export const topicsOn = (shelfId: string) => topicsByShelf.get(shelfId) ?? []
+export const itemById = (id: string) => itemsById.get(id)
+export const itemsOn = (shelfId: string) => itemsByShelf.get(shelfId) ?? []
 export const shelfById = (id: string) => allShelves.find((s) => s.id === id)
-export const minutesOf = (topic: Topic) => topic.items.reduce((sum, i) => sum + i.minutes, 0)
-export const lastReadOf = (topic: Topic) => topic.items.map((i) => i.savedAt).sort().at(-1) ?? ''
+
+/** The items that share most tags with this one. */
+export function relatedTo(item: Item, most = 3) {
+  const shared = (other: Item) => other.tags.filter((t) => item.tags.includes(t)).length
+  return library.items
+    .filter((other) => other !== item && shared(other) > 0)
+    .sort((a, b) => shared(b) - shared(a))
+    .slice(0, most)
+}
+
+const SITES: Record<string, string> = {
+  'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'bilibili.com': 'Bilibili', 'b23.tv': 'Bilibili', 'github.com': 'GitHub',
+  'arxiv.org': 'arXiv', 'podcasts.apple.com': 'Apple Podcasts', 'open.spotify.com': 'Spotify',
+}
+
+export function siteOf(url: string) {
+  const host = new URL(url).hostname.replace(/^(www|m)\./, '')
+  return SITES[host] ?? host
+}
 
 export function formatDate(day: string) {
   const [y, m, d] = day.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' })
 }
+
+export const formatMinutes = (minutes: number) => (minutes < 90 ? `${minutes} minutes` : `${Math.round(minutes / 60)} hours`)

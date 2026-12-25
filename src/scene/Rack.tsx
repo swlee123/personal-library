@@ -3,7 +3,7 @@ import { memo, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { Color, InstancedMesh, Object3D } from 'three'
 import type { Rack as RackData, Topic } from '../library'
 import { Book, bookGeometry, PAPER } from './Book'
-import { arrangeShelf, BOOK_FRONT, RACK, RACK_SLOTS, RACK_TOP, shelfFloor, type BookPlace } from './layout'
+import { arrangeShelf, BOOK_FRONT, RACK, RACK_BOX, RACK_SLOTS, RACK_TOP, shelfAtHeight, shelfFloor, type BookPlace } from './layout'
 import { bookMaterial, glowMaterial, shelfLight, type ShelfLight } from './lit'
 import { signTexture } from './textures'
 
@@ -22,13 +22,14 @@ export interface RackProps {
   onPick: (id: string) => void
 }
 
-export const isClick = (e: ThreeEvent<MouseEvent>) => e.delta < 7
+export const isClick = (e: ThreeEvent<MouseEvent>) => e.delta < 10
 
 export const Rack = memo(function Rack({ rack, index, activeShelf, hovered, openTopic, slide, onHover, onPick }: RackProps) {
   const slot = RACK_SLOTS[index]
   return (
     <group position={slot.position} rotation-y={slot.rotation}>
       <Sign name={rack.name} index={index} />
+      {!activeShelf && <WholeRack index={index} onHover={onHover} onPick={onPick} />}
       {rack.shelves.map((shelf, i) => (
         <Shelf
           key={shelf.id} id={shelf.id} name={shelf.name} color={rack.color} rackIndex={index} index={i} seed={index * 3 + i + 1}
@@ -38,6 +39,24 @@ export const Rack = memo(function Rack({ rack, index, activeShelf, hovered, open
     </group>
   )
 })
+
+/** From across the room, every part of a bookcase leads to its nearest shelf. */
+function WholeRack({ index, onHover, onPick }: { index: number } & Pick<RackProps, 'onHover' | 'onPick'>) {
+  return (
+    <mesh
+      position={[0, RACK_BOX.height / 2, RACK_BOX.depth / 2]} visible={false}
+      onPointerMove={(e) => { e.stopPropagation(); onHover(shelfAtHeight(index, e.point.y)?.id) }}
+      onPointerOut={() => onHover(undefined)}
+      onClick={(e) => {
+        e.stopPropagation()
+        const shelf = shelfAtHeight(index, e.point.y)
+        if (shelf && isClick(e)) onPick(shelf.id)
+      }}
+    >
+      <boxGeometry args={[W, RACK_BOX.height, RACK_BOX.depth]} />
+    </mesh>
+  )
+}
 
 function Sign({ name, index }: { name: string; index: number }) {
   const material = useMemo(() => bookMaterial(shelfLight(index, 0), '#ffffff', signTexture(name, 'carved')), [name, index])

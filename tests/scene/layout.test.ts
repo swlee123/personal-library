@@ -1,6 +1,7 @@
+import { Ray } from 'three'
 import { describe, expect, test } from 'vitest'
 import { allShelves, library, topicsOn } from '../../src/library'
-import { arrangeShelf, RACK, RACK_SLOTS, ROOM, roomCamera, shelfCamera, shelfDistance, shelfSlide, type BookPlace } from '../../src/scene/layout'
+import { arrangeShelf, lookAlong, RACK, RACK_SLOTS, ROOM, roomCamera, shelfCamera, shelfDistance, shelfSlide, type BookPlace } from '../../src/scene/layout'
 
 const inner = RACK.width - RACK.side * 2
 const edges = (b: BookPlace) => [b.x - b.thickness / 2, b.x + b.thickness / 2]
@@ -45,6 +46,20 @@ test.each([0.45, 1, 1.78, 2.4])('cameras stay on the open side of the walls at w
   const above = roomCamera(aspect, Math.PI / 4, 0.6, 1)
   expect(Math.min(above.x, above.z)).toBeGreaterThan(ROOM.half)
   expect(shelfDistance(aspect)).toBeLessThanOrEqual(3)
+})
+
+test.each(allShelves.map((s) => [s.id, s] as const))('looking from above at %s finds that shelf', (id, shelf) => {
+  const from = roomCamera(1.6, Math.PI / 4, 0.6, 1)
+  const { target } = shelfCamera(shelf, 1.6, 0)
+  const ray = new Ray(from, target.clone().sub(from).normalize())
+  expect(lookAlong(ray).shelf?.id).toBe(id)
+})
+
+test('looking at the open floor finds no shelf', () => {
+  const from = roomCamera(1.6, Math.PI / 4, 0.6, 1)
+  const { point, shelf } = lookAlong(new Ray(from, from.clone().multiplyScalar(-1).normalize()))
+  expect(shelf).toBeUndefined()
+  expect(point.y).toBeCloseTo(0)
 })
 
 test('every topic sits on a shelf that exists', () => {

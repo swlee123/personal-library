@@ -55,7 +55,7 @@ export function App() {
 
   const onFail = useCallback(() => setCanDraw3D(false), [])
   const onReady = useCallback(() => setReady(true), [])
-  const pick = useCallback((id: string) => {
+  const pick = useCallback((id?: string) => {
     setListOpen(false)
     setHovered(undefined)
     go(id)
@@ -161,7 +161,7 @@ export function App() {
             <p className="hint">
               {pointed && 'rack' in pointed
                 ? <><strong>{pointed.name}</strong> in {pointed.rack.name}</>
-                : 'Click a shelf to walk up to it. Drag to turn the room.'}
+                : 'Click a shelf, or scroll in on it, to walk up to it. Drag to turn the room.'}
             </p>
           )}
         </footer>

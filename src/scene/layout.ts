@@ -1,5 +1,5 @@
-import { Euler, Vector3 } from 'three'
-import { minutesOf, topicsOn, type PlacedShelf, type Topic } from '../library'
+import { Box3, Euler, Vector3, type Ray } from 'three'
+import { allShelves, minutesOf, topicsOn, type PlacedShelf, type Topic } from '../library'
 import room from './room.json'
 
 /** All sizes are in metres. scripts/build_room.py models the room from the same numbers. */
@@ -16,6 +16,37 @@ export const RACK_SLOTS = room.racks.map(({ wall, along }) =>
 )
 
 export const shelfFloor = (shelfIndex: number) => RACK.base + (2 - shelfIndex) * RACK.shelfHeight
+
+/** A whole bookcase, sign and cupboard included. */
+export const RACK_BOX = { height: RACK_TOP + 0.3, depth: RACK.depth + 0.05 }
+
+/** The shelf at a height. The sign counts as the top shelf and the cupboard as the bottom one. */
+export function shelfAtHeight(rackIndex: number, y: number) {
+  const row = Math.min(2, Math.max(0, 2 - Math.floor((y - RACK.base) / RACK.shelfHeight)))
+  return allShelves.find((s) => s.rackIndex === rackIndex && s.shelfIndex === row)
+}
+
+/** What a line of sight meets first: a bookcase, or else the floor. */
+export function lookAlong(ray: Ray) {
+  let nearest = Infinity
+  let point = new Vector3()
+  let rackIndex = -1
+  RACK_SLOTS.forEach(({ position, rotation }, i) => {
+    const turn = new Euler(0, rotation, 0)
+    const box = new Box3().setFromPoints([
+      new Vector3(-RACK.width / 2, 0, 0).applyEuler(turn).add(position),
+      new Vector3(RACK.width / 2, RACK_BOX.height, RACK_BOX.depth).applyEuler(turn).add(position),
+    ])
+    const hit = ray.intersectBox(box, new Vector3())
+    if (hit && hit.distanceTo(ray.origin) < nearest) {
+      nearest = hit.distanceTo(ray.origin)
+      point = hit
+      rackIndex = i
+    }
+  })
+  if (rackIndex >= 0) return { point, shelf: shelfAtHeight(rackIndex, point.y) }
+  return { point: ray.origin.clone().addScaledVector(ray.direction, -ray.origin.y / ray.direction.y) }
+}
 
 export const SHELF_FOV = 42
 const tan = Math.tan((SHELF_FOV * Math.PI) / 360)

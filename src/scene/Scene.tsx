@@ -15,7 +15,7 @@ interface Props {
   hovered?: string
   still: boolean
   onHover: (id?: string) => void
-  onPick: (id: string) => void
+  onPick: (id?: string) => void
   onReady: () => void
 }
 
@@ -48,7 +48,7 @@ export default function Scene({ view, hovered, still, onHover, onPick, onReady }
             />
           )
         })}
-        <CameraRig view={view} slide={slide} />
+        <CameraRig view={view} slide={slide} onPick={onPick} />
         <Ready onReady={onReady} />
       </Stillness>
     </Canvas>

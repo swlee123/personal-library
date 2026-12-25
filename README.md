@@ -1,34 +1,31 @@
-# scafolding-repo
+# Personal library
 
-Reusable AI-agent guardrails, conventions, and file structure — the rules any AI coding agent (Claude Code, Codex, Cursor, Copilot, etc.) should follow when working on my projects.
+A website that shows what I have been reading as a 3D library room, with a fire going. Racks are themes, shelves are subtopics and every labelled book is a topic. Click a shelf to walk up to it, then click a book to open it.
 
-## Why this exists
-Every new repo used to mean re-explaining the same conventions to whichever agent was writing the code. This repo is the single source of truth for those conventions, structured so every major agent tool finds it automatically:
+## Run it
 
-- **`AGENTS.md`** — the canonical rules. Read first by Codex, Cursor, Copilot, Windsurf, Amp, and others that follow the [AGENTS.md convention](https://agents.md).
-- **`CLAUDE.md`** — thin wrapper that imports `AGENTS.md` (`@AGENTS.md`) plus Claude Code-specific notes.
-- **`.github/copilot-instructions.md`** — thin pointer back to `AGENTS.md` for GitHub Copilot.
-- **`docs/`** — the expanded detail behind each summary in `AGENTS.md` (guardrails, coding conventions, file structure, diagramming, decisions, requirements).
-- **`requirements/`** — working backwards (Amazon's method, adapted): describe the desired end state first, then derive requirements from it, before building a significant new feature. Copy `requirements/template.md` for each new one.
-- **`spec/`** — dated architecture/design decision records (ADRs): what was decided, when, and the data behind it. Copy `spec/template.md` for each new one.
-- **`scripts/bootstrap.sh`** — copies all of the above into a new or existing repo.
-
-## Using this for a new project
-
-**Option A — GitHub template.** This repo is marked as a template; click "Use this template" when creating a new repo, then fill in `AGENTS.md` §0 (stack, commands, entry points) for the new project.
-
-**Option B — bootstrap into an existing repo.**
 ```bash
-git clone https://github.com/swlee123/scafolding-repo.git
-./scafolding-repo/scripts/bootstrap.sh /path/to/your/other/repo
+npm install
+npm run dev
 ```
-This copies `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, and `docs/` into the target repo without overwriting anything that already exists there.
 
-## Updating the convention
-Edit the files here, then re-run `bootstrap.sh` against any repo that should pick up the change (existing files aren't overwritten there, so remove the old copy first if you want the update to land).
+`npm test` runs the tests. `npm run build` checks the data and writes the site to `dist/`.
 
-## Background
-This structure follows the emerging [AGENTS.md standard](https://github.com/agentsmd/agents.md) and patterns from similar community templates:
-- [agent-rules/agent-rules](https://github.com/agent-rules/agent-rules)
-- [4thgen415-ui/guardrails-template](https://github.com/4thgen415-ui/guardrails-template)
-- [florian101010/awesome-agentic-AI-coding-template](https://github.com/florian101010/awesome-agentic-AI-coding-template)
+## Put books on the shelves
+
+Everything comes from [`content/library.json`](content/library.json). It holds sample topics for now. Remove `"sample": true` once they are replaced, and the "Sample books" label goes away.
+
+- The room has space for 6 racks with 3 shelves each. Racks fill it in order, nearest the fire first.
+- A topic has an `id` (its web address, as in `/#black-holes`), a `shelf`, a `title`, a `summary`, `points`, `tags`, an optional `note`, and the saved `items` it came from.
+- Book thickness comes from the total `minutes` of its items.
+- Plain unlabelled books fill the gaps and give way as topics are added.
+
+The site is public, so anything in this file is public too.
+
+## Deploy
+
+Import the repository in Vercel. It recognises Vite by itself: build command `npm run build`, output folder `dist`. Add the domain under the Vercel project's Settings, Domains.
+
+## Working on it
+
+Conventions are in [AGENTS.md](AGENTS.md), what this version is for in [requirements/library-room.md](requirements/library-room.md), and why it is built this way in [spec/0001-static-3d-site.md](spec/0001-static-3d-site.md).

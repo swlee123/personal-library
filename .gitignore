@@ -1,5 +1,9 @@
-.DS_Store
-Thumbs.db
 *.swp
+.DS_Store
+.env*
 .idea/
+.vercel
 .vscode/
+Thumbs.db
+dist
+node_modules

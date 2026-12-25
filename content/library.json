@@ -1,0 +1,1510 @@
+{
+  "sample": true,
+  "racks": [
+    {
+      "id": "science",
+      "name": "Science",
+      "color": "#1f5a7a",
+      "shelves": [
+        {
+          "id": "space",
+          "name": "Space"
+        },
+        {
+          "id": "life",
+          "name": "Life"
+        },
+        {
+          "id": "numbers",
+          "name": "Numbers"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "color": "#8c2f2a",
+      "shelves": [
+        {
+          "id": "ancient-world",
+          "name": "Ancient world"
+        },
+        {
+          "id": "trade-and-travel",
+          "name": "Trade and travel"
+        },
+        {
+          "id": "inventions",
+          "name": "Inventions"
+        }
+      ]
+    },
+    {
+      "id": "computing",
+      "name": "Computing",
+      "color": "#2d6a4a",
+      "shelves": [
+        {
+          "id": "algorithms",
+          "name": "Algorithms"
+        },
+        {
+          "id": "networks",
+          "name": "Networks"
+        },
+        {
+          "id": "machine-learning",
+          "name": "Machine learning"
+        }
+      ]
+    },
+    {
+      "id": "making",
+      "name": "Making",
+      "color": "#b07d22",
+      "shelves": [
+        {
+          "id": "architecture",
+          "name": "Architecture"
+        },
+        {
+          "id": "type-and-print",
+          "name": "Type and print"
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen"
+        }
+      ]
+    },
+    {
+      "id": "earth",
+      "name": "Earth",
+      "color": "#4c6b2f",
+      "shelves": [
+        {
+          "id": "oceans",
+          "name": "Oceans"
+        },
+        {
+          "id": "weather",
+          "name": "Weather"
+        },
+        {
+          "id": "forests",
+          "name": "Forests"
+        }
+      ]
+    },
+    {
+      "id": "mind",
+      "name": "Mind",
+      "color": "#6c3a62",
+      "shelves": [
+        {
+          "id": "memory",
+          "name": "Memory"
+        },
+        {
+          "id": "choices",
+          "name": "Choices"
+        },
+        {
+          "id": "music",
+          "name": "Music"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "black-holes",
+      "shelf": "space",
+      "title": "Black holes",
+      "summary": "A region where gravity is strong enough that nothing, light included, can get back out. The edge of that region is the event horizon.",
+      "points": [
+        "They are found by their effect on nearby stars and gas, not by seeing them directly.",
+        "The first image of one, in M87, was released in 2019."
+      ],
+      "tags": [
+        "gravity",
+        "astronomy"
+      ],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Black hole",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Black_hole",
+          "savedAt": "2026-09-10",
+          "minutes": 42
+        },
+        {
+          "kind": "article",
+          "title": "Event Horizon Telescope",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Event_Horizon_Telescope",
+          "savedAt": "2026-08-13",
+          "minutes": 18
+        }
+      ],
+      "note": "Sample note. Your own thoughts on a topic would go here."
+    },
+    {
+      "id": "pulsars",
+      "shelf": "space",
+      "title": "Pulsars",
+      "summary": "Spinning neutron stars that sweep beams of radio waves past Earth, so we see them as very regular pulses.",
+      "points": [
+        "Jocelyn Bell Burnell noticed the first one in 1967.",
+        "Some keep time so steadily that they are used to look for gravitational waves."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Pulsar",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Pulsar",
+          "savedAt": "2026-11-05",
+          "minutes": 22
+        },
+        {
+          "kind": "article",
+          "title": "Jocelyn Bell Burnell",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Jocelyn_Bell_Burnell",
+          "savedAt": "2026-08-03",
+          "minutes": 12
+        }
+      ]
+    },
+    {
+      "id": "the-voyager-probes",
+      "shelf": "space",
+      "title": "The Voyager probes",
+      "summary": "Two spacecraft launched in 1977 to visit the outer planets. Both have since crossed into interstellar space.",
+      "points": [
+        "Voyager 2 is the only craft to have visited Uranus and Neptune.",
+        "Each carries a golden record of sounds and images from Earth."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Voyager program",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Voyager_program",
+          "savedAt": "2026-08-13",
+          "minutes": 26
+        },
+        {
+          "kind": "article",
+          "title": "Voyager Golden Record",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Voyager_Golden_Record",
+          "savedAt": "2026-12-10",
+          "minutes": 14
+        }
+      ]
+    },
+    {
+      "id": "octopus-minds",
+      "shelf": "life",
+      "title": "Octopus minds",
+      "summary": "Octopuses solve puzzles and use tools with a nervous system laid out very differently from ours.",
+      "points": [
+        "About two thirds of their neurons are in the arms.",
+        "They last shared an ancestor with us more than 500 million years ago."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Octopus",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Octopus",
+          "savedAt": "2026-08-08",
+          "minutes": 35
+        },
+        {
+          "kind": "article",
+          "title": "Cephalopod intelligence",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Cephalopod_intelligence",
+          "savedAt": "2026-12-18",
+          "minutes": 16
+        }
+      ]
+    },
+    {
+      "id": "crispr",
+      "shelf": "life",
+      "title": "CRISPR",
+      "summary": "A bacterial defence against viruses that was turned into a precise tool for cutting and editing DNA.",
+      "points": [
+        "A guide RNA leads the Cas9 protein to a matching stretch of DNA.",
+        "Emmanuelle Charpentier and Jennifer Doudna won the 2020 Nobel Prize in Chemistry for it."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "CRISPR",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/CRISPR",
+          "savedAt": "2026-10-09",
+          "minutes": 30
+        },
+        {
+          "kind": "article",
+          "title": "CRISPR gene editing",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/CRISPR_gene_editing",
+          "savedAt": "2026-09-04",
+          "minutes": 24
+        }
+      ]
+    },
+    {
+      "id": "tardigrades",
+      "shelf": "life",
+      "title": "Tardigrades",
+      "summary": "Microscopic eight-legged animals that survive drying out, freezing and even exposure to space.",
+      "points": [
+        "They dry into a dormant state called a tun.",
+        "Most live in water films on moss and lichen."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Tardigrade",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Tardigrade",
+          "savedAt": "2026-10-07",
+          "minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "prime-numbers",
+      "shelf": "numbers",
+      "title": "Prime numbers",
+      "summary": "Whole numbers greater than one that divide only by one and themselves. Every other whole number is built by multiplying them.",
+      "points": [
+        "Euclid showed there is no largest prime.",
+        "Widely used encryption relies on how hard it is to factor very large numbers."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Prime number",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Prime_number",
+          "savedAt": "2026-08-21",
+          "minutes": 28
+        },
+        {
+          "kind": "article",
+          "title": "RSA cryptosystem",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/RSA_cryptosystem",
+          "savedAt": "2026-10-09",
+          "minutes": 20
+        }
+      ]
+    },
+    {
+      "id": "the-mandelbrot-set",
+      "shelf": "numbers",
+      "title": "The Mandelbrot set",
+      "summary": "A shape with endlessly detailed edges that comes from repeating one short formula.",
+      "points": [
+        "The formula is z squared plus c.",
+        "Zooming in keeps revealing small near-copies of the whole set."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Mandelbrot set",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mandelbrot_set",
+          "savedAt": "2026-09-06",
+          "minutes": 25
+        }
+      ]
+    },
+    {
+      "id": "bayes-theorem",
+      "shelf": "numbers",
+      "title": "Bayes' theorem",
+      "summary": "A rule for updating how likely something is when new evidence arrives.",
+      "points": [
+        "A positive test for a rare condition can still be more likely wrong than right.",
+        "Forgetting the starting rate is called the base rate fallacy."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Bayes' theorem",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
+          "savedAt": "2026-10-10",
+          "minutes": 18
+        },
+        {
+          "kind": "article",
+          "title": "Base rate fallacy",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Base_rate_fallacy",
+          "savedAt": "2026-10-03",
+          "minutes": 12
+        }
+      ]
+    },
+    {
+      "id": "the-library-of-alexandria",
+      "shelf": "ancient-world",
+      "title": "The Library of Alexandria",
+      "summary": "A great library and research centre of the ancient world, founded under the Ptolemies in Egypt.",
+      "points": [
+        "It probably declined over centuries, not in a single fire.",
+        "Eratosthenes, one of its head librarians, estimated the size of the Earth."
+      ],
+      "tags": [
+        "books"
+      ],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Library of Alexandria",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Library_of_Alexandria",
+          "savedAt": "2026-12-11",
+          "minutes": 33
+        },
+        {
+          "kind": "article",
+          "title": "Eratosthenes",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Eratosthenes",
+          "savedAt": "2026-11-17",
+          "minutes": 15
+        }
+      ],
+      "note": "Sample note. Your own thoughts on a topic would go here."
+    },
+    {
+      "id": "roman-concrete",
+      "shelf": "ancient-world",
+      "title": "Roman concrete",
+      "summary": "A mix of volcanic ash, lime and rubble that has held up harbours and domes for two thousand years.",
+      "points": [
+        "The Pantheon still has the largest unreinforced concrete dome.",
+        "In seawater, minerals growing inside the concrete can strengthen it."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Roman concrete",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Roman_concrete",
+          "savedAt": "2026-09-06",
+          "minutes": 17
+        },
+        {
+          "kind": "article",
+          "title": "Pantheon, Rome",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Pantheon,_Rome",
+          "savedAt": "2026-09-16",
+          "minutes": 21
+        }
+      ]
+    },
+    {
+      "id": "cuneiform",
+      "shelf": "ancient-world",
+      "title": "Cuneiform",
+      "summary": "One of the earliest writing systems, pressed into wet clay with a reed in Mesopotamia.",
+      "points": [
+        "It began mostly as a way to keep accounts.",
+        "It was used for about three thousand years."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Cuneiform",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Cuneiform",
+          "savedAt": "2026-10-03",
+          "minutes": 24
+        }
+      ]
+    },
+    {
+      "id": "the-silk-road",
+      "shelf": "trade-and-travel",
+      "title": "The Silk Road",
+      "summary": "A web of trade routes that joined East Asia to the Mediterranean and moved ideas as well as goods.",
+      "points": [
+        "Few merchants travelled the whole way. Goods passed from hand to hand.",
+        "Paper, religions and disease all spread along it."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Silk Road",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Silk_Road",
+          "savedAt": "2026-12-10",
+          "minutes": 38
+        },
+        {
+          "kind": "article",
+          "title": "Samarkand",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Samarkand",
+          "savedAt": "2026-08-10",
+          "minutes": 14
+        }
+      ]
+    },
+    {
+      "id": "polynesian-navigation",
+      "shelf": "trade-and-travel",
+      "title": "Polynesian navigation",
+      "summary": "How sailors crossed the Pacific without instruments, reading stars, swells, clouds and birds.",
+      "points": [
+        "Knowledge was memorised and passed on by voice.",
+        "The canoe Hokulea proved the methods again with a voyage to Tahiti in 1976."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Polynesian navigation",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Polynesian_navigation",
+          "savedAt": "2026-12-23",
+          "minutes": 23
+        }
+      ]
+    },
+    {
+      "id": "shipping-containers",
+      "shelf": "trade-and-travel",
+      "title": "Shipping containers",
+      "summary": "A standard steel box that made moving goods between ships, trains and lorries far cheaper.",
+      "points": [
+        "Malcom McLean's first container voyage sailed in 1956.",
+        "Agreeing on standard sizes mattered as much as the box."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Containerization",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Containerization",
+          "savedAt": "2026-10-17",
+          "minutes": 19
+        },
+        {
+          "kind": "article",
+          "title": "Malcom McLean",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Malcom_McLean",
+          "savedAt": "2026-09-14",
+          "minutes": 9
+        }
+      ]
+    },
+    {
+      "id": "the-printing-press",
+      "shelf": "inventions",
+      "title": "The printing press",
+      "summary": "Gutenberg's movable metal type made books in Europe far faster and cheaper to copy.",
+      "points": [
+        "It came into use around 1450.",
+        "Movable type had been invented earlier in China and Korea."
+      ],
+      "tags": [
+        "books"
+      ],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Printing press",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Printing_press",
+          "savedAt": "2026-11-20",
+          "minutes": 27
+        },
+        {
+          "kind": "article",
+          "title": "Movable type",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Movable_type",
+          "savedAt": "2026-10-14",
+          "minutes": 20
+        }
+      ]
+    },
+    {
+      "id": "longitude",
+      "shelf": "inventions",
+      "title": "Longitude",
+      "summary": "Finding your east or west position at sea needed a clock that stayed accurate on a rolling ship.",
+      "points": [
+        "John Harrison spent decades building one.",
+        "Four minutes of clock error is one degree of longitude."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "History of longitude",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/History_of_longitude",
+          "savedAt": "2026-11-06",
+          "minutes": 22
+        },
+        {
+          "kind": "article",
+          "title": "John Harrison",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/John_Harrison",
+          "savedAt": "2026-09-10",
+          "minutes": 18
+        }
+      ]
+    },
+    {
+      "id": "the-transistor",
+      "shelf": "inventions",
+      "title": "The transistor",
+      "summary": "A tiny switch and amplifier, first shown at Bell Labs in 1947, that sits underneath all modern electronics.",
+      "points": [
+        "It replaced bulky, fragile vacuum tubes.",
+        "A modern chip holds billions of them."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Transistor",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Transistor",
+          "savedAt": "2026-10-02",
+          "minutes": 31
+        }
+      ]
+    },
+    {
+      "id": "shortest-paths",
+      "shelf": "algorithms",
+      "title": "Shortest paths",
+      "summary": "How a map app finds a route: explore outward from the start, always from the closest place not yet settled.",
+      "points": [
+        "Edsger Dijkstra worked the method out in 1956.",
+        "A* adds a guess of the remaining distance, so it searches less."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Dijkstra's algorithm",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm",
+          "savedAt": "2026-08-02",
+          "minutes": 26
+        },
+        {
+          "kind": "article",
+          "title": "A* search algorithm",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/A*_search_algorithm",
+          "savedAt": "2026-11-21",
+          "minutes": 21
+        }
+      ]
+    },
+    {
+      "id": "hash-tables",
+      "shelf": "algorithms",
+      "title": "Hash tables",
+      "summary": "A way to store things so that looking one up takes about the same time however many there are.",
+      "points": [
+        "A hash function turns the key into a position.",
+        "Two keys can land in the same place, so collisions need a plan."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Hash table",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Hash_table",
+          "savedAt": "2026-10-17",
+          "minutes": 24
+        }
+      ]
+    },
+    {
+      "id": "public-key-cryptography",
+      "shelf": "algorithms",
+      "title": "Public key cryptography",
+      "summary": "Two people can share secrets without ever having met, using a public key and a matching private one.",
+      "points": [
+        "Anyone can lock with the public key. Only the private key unlocks.",
+        "It protects the connection to almost every website."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Public-key cryptography",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Public-key_cryptography",
+          "savedAt": "2026-12-21",
+          "minutes": 29
+        },
+        {
+          "kind": "article",
+          "title": "Diffie-Hellman key exchange",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange",
+          "savedAt": "2026-11-23",
+          "minutes": 17
+        }
+      ]
+    },
+    {
+      "id": "how-dns-works",
+      "shelf": "networks",
+      "title": "How DNS works",
+      "summary": "The internet's address book, which turns a name you can remember into a number a computer can reach.",
+      "points": [
+        "Answers are cached at many levels, which is why changes take time to show.",
+        "The system is split up, so no single server knows every name."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Domain Name System",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+          "savedAt": "2026-10-05",
+          "minutes": 27
+        }
+      ]
+    },
+    {
+      "id": "tcp",
+      "shelf": "networks",
+      "title": "TCP",
+      "summary": "The rules that make sure data arrives complete and in order over a network that can lose pieces.",
+      "points": [
+        "A connection starts with a three-step handshake.",
+        "It slows down when it senses congestion."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Transmission Control Protocol",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Transmission_Control_Protocol",
+          "savedAt": "2026-09-03",
+          "minutes": 34
+        },
+        {
+          "kind": "article",
+          "title": "TCP congestion control",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/TCP_congestion_control",
+          "savedAt": "2026-11-07",
+          "minutes": 19
+        }
+      ]
+    },
+    {
+      "id": "undersea-cables",
+      "shelf": "networks",
+      "title": "Undersea cables",
+      "summary": "Fibre lines on the seabed that carry nearly all data between continents.",
+      "points": [
+        "The first transatlantic telegraph cable was laid in 1858 and failed within weeks.",
+        "Repair ships lift a broken cable to the surface to splice it."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Submarine communications cable",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Submarine_communications_cable",
+          "savedAt": "2026-11-09",
+          "minutes": 20
+        }
+      ]
+    },
+    {
+      "id": "transformers",
+      "shelf": "machine-learning",
+      "title": "Transformers",
+      "summary": "A neural network design built on attention, which lets each word weigh every other word in a passage.",
+      "points": [
+        "It was introduced in the 2017 paper Attention Is All You Need.",
+        "It handles a sequence in parallel instead of one step at a time."
+      ],
+      "tags": [
+        "ai",
+        "language"
+      ],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Transformer (deep learning)",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)",
+          "savedAt": "2026-09-12",
+          "minutes": 44
+        },
+        {
+          "kind": "article",
+          "title": "Attention Is All You Need",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Attention_Is_All_You_Need",
+          "savedAt": "2026-11-19",
+          "minutes": 16
+        }
+      ]
+    },
+    {
+      "id": "backpropagation",
+      "shelf": "machine-learning",
+      "title": "Backpropagation",
+      "summary": "How a neural network learns: measure the error, then work backwards to see how much each weight contributed.",
+      "points": [
+        "It is the chain rule from calculus applied efficiently.",
+        "A 1986 paper by Rumelhart, Hinton and Williams made it widely known."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Backpropagation",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Backpropagation",
+          "savedAt": "2026-10-21",
+          "minutes": 28
+        }
+      ]
+    },
+    {
+      "id": "overfitting",
+      "shelf": "machine-learning",
+      "title": "Overfitting",
+      "summary": "When a model memorises its training examples and then does badly on anything new.",
+      "points": [
+        "Testing on data the model has never seen reveals it.",
+        "More data or a simpler model usually helps."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Overfitting",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Overfitting",
+          "savedAt": "2026-12-07",
+          "minutes": 13
+        }
+      ]
+    },
+    {
+      "id": "gothic-cathedrals",
+      "shelf": "architecture",
+      "title": "Gothic cathedrals",
+      "summary": "Pointed arches and outside supports let medieval builders swap thick walls for height and glass.",
+      "points": [
+        "Flying buttresses carry the sideways push of the vaults to the ground.",
+        "Many took more than a century to finish."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Gothic architecture",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Gothic_architecture",
+          "savedAt": "2026-10-04",
+          "minutes": 36
+        },
+        {
+          "kind": "article",
+          "title": "Flying buttress",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Flying_buttress",
+          "savedAt": "2026-08-23",
+          "minutes": 11
+        }
+      ]
+    },
+    {
+      "id": "japanese-joinery",
+      "shelf": "architecture",
+      "title": "Japanese joinery",
+      "summary": "Timber frames held together by carefully cut joints, with few or no nails.",
+      "points": [
+        "Joints can be taken apart, so worn pieces can be replaced.",
+        "Many hold tighter under load."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Japanese carpentry",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Japanese_carpentry",
+          "savedAt": "2026-09-09",
+          "minutes": 20
+        }
+      ]
+    },
+    {
+      "id": "the-bauhaus",
+      "shelf": "architecture",
+      "title": "The Bauhaus",
+      "summary": "A German school open from 1919 to 1933 that joined art, craft and industry and shaped modern design.",
+      "points": [
+        "Walter Gropius founded it in Weimar.",
+        "Its teachers spread the ideas abroad after it closed."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Bauhaus",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Bauhaus",
+          "savedAt": "2026-12-20",
+          "minutes": 27
+        },
+        {
+          "kind": "article",
+          "title": "Walter Gropius",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Walter_Gropius",
+          "savedAt": "2026-09-04",
+          "minutes": 12
+        }
+      ]
+    },
+    {
+      "id": "garamond",
+      "shelf": "type-and-print",
+      "title": "Garamond",
+      "summary": "A family of typefaces based on the sixteenth-century work of the Paris engraver Claude Garamond.",
+      "points": [
+        "Many fonts called Garamond are really based on later work by Jean Jannon.",
+        "It is still a common choice for books."
+      ],
+      "tags": [
+        "books",
+        "design"
+      ],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Garamond",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Garamond",
+          "savedAt": "2026-10-06",
+          "minutes": 23
+        }
+      ]
+    },
+    {
+      "id": "woodblock-prints",
+      "shelf": "type-and-print",
+      "title": "Woodblock prints",
+      "summary": "Japanese ukiyo-e prints were made by a team, with one carved block for each colour.",
+      "points": [
+        "Hokusai's Great Wave is the best-known example.",
+        "They strongly influenced the Impressionists."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Ukiyo-e",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ukiyo-e",
+          "savedAt": "2026-10-15",
+          "minutes": 30
+        },
+        {
+          "kind": "article",
+          "title": "The Great Wave off Kanagawa",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/The_Great_Wave_off_Kanagawa",
+          "savedAt": "2026-08-02",
+          "minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "bookbinding",
+      "shelf": "type-and-print",
+      "title": "Bookbinding",
+      "summary": "How loose sheets become a book: folded into gatherings, sewn together and fixed into a cover.",
+      "points": [
+        "Sewn bindings open flatter and last longer than glued ones.",
+        "Raised bands on a spine once covered the sewing cords."
+      ],
+      "tags": [
+        "books",
+        "craft"
+      ],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Bookbinding",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Bookbinding",
+          "savedAt": "2026-10-23",
+          "minutes": 25
+        }
+      ],
+      "note": "Sample note. Your own thoughts on a topic would go here."
+    },
+    {
+      "id": "sourdough",
+      "shelf": "kitchen",
+      "title": "Sourdough",
+      "summary": "Bread raised by a living culture of wild yeast and bacteria instead of packaged yeast.",
+      "points": [
+        "The bacteria make the acids that give it its sour taste.",
+        "A starter can be kept going for years with regular feeding."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Sourdough",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sourdough",
+          "savedAt": "2026-08-10",
+          "minutes": 21
+        }
+      ]
+    },
+    {
+      "id": "the-maillard-reaction",
+      "shelf": "kitchen",
+      "title": "The Maillard reaction",
+      "summary": "The browning that gives toast, coffee and seared meat their flavour.",
+      "points": [
+        "It is a reaction between amino acids and sugars.",
+        "It speeds up well above the boiling point of water, so dry surfaces brown better."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Maillard reaction",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Maillard_reaction",
+          "savedAt": "2026-10-01",
+          "minutes": 14
+        }
+      ]
+    },
+    {
+      "id": "umami",
+      "shelf": "kitchen",
+      "title": "Umami",
+      "summary": "The savoury fifth taste, found in stock, aged cheese, tomatoes and mushrooms.",
+      "points": [
+        "Kikunae Ikeda identified it in seaweed broth in 1908.",
+        "Pairing two sources makes it much stronger."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Umami",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Umami",
+          "savedAt": "2026-10-10",
+          "minutes": 16
+        },
+        {
+          "kind": "article",
+          "title": "Kikunae Ikeda",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Kikunae_Ikeda",
+          "savedAt": "2026-10-05",
+          "minutes": 7
+        }
+      ]
+    },
+    {
+      "id": "deep-sea-vents",
+      "shelf": "oceans",
+      "title": "Deep sea vents",
+      "summary": "Hot springs on the ocean floor where life runs on chemistry instead of sunlight.",
+      "points": [
+        "They were first seen in 1977 near the Galapagos.",
+        "They are one candidate for where life began."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Hydrothermal vent",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Hydrothermal_vent",
+          "savedAt": "2026-11-20",
+          "minutes": 26
+        }
+      ]
+    },
+    {
+      "id": "tides",
+      "shelf": "oceans",
+      "title": "Tides",
+      "summary": "The daily rise and fall of the sea, caused by the pull of the Moon and the Sun.",
+      "points": [
+        "The biggest tides come when the Sun and Moon line up.",
+        "The Bay of Fundy has some of the highest in the world."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Tide",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Tide",
+          "savedAt": "2026-08-10",
+          "minutes": 29
+        },
+        {
+          "kind": "article",
+          "title": "Bay of Fundy",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Bay_of_Fundy",
+          "savedAt": "2026-12-07",
+          "minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "coral-reefs",
+      "shelf": "oceans",
+      "title": "Coral reefs",
+      "summary": "Vast structures built by tiny animals that live together with algae.",
+      "points": [
+        "Reefs cover well under one percent of the seabed but shelter about a quarter of marine species.",
+        "Heat stress makes corals expel their algae and bleach."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Coral reef",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Coral_reef",
+          "savedAt": "2026-11-10",
+          "minutes": 32
+        },
+        {
+          "kind": "article",
+          "title": "Coral bleaching",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Coral_bleaching",
+          "savedAt": "2026-09-09",
+          "minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "lightning",
+      "shelf": "weather",
+      "title": "Lightning",
+      "summary": "A giant spark that evens out electric charge within clouds or between a cloud and the ground.",
+      "points": [
+        "It heats the air to several times the temperature of the Sun's surface.",
+        "Thunder is that air expanding."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Lightning",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Lightning",
+          "savedAt": "2026-11-20",
+          "minutes": 27
+        }
+      ]
+    },
+    {
+      "id": "the-jet-stream",
+      "shelf": "weather",
+      "title": "The jet stream",
+      "summary": "Fast rivers of air high up that steer storms and shorten flights to the east.",
+      "points": [
+        "They form where cold and warm air masses meet.",
+        "Wide bends in them can hold weather in place for days."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Jet stream",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Jet_stream",
+          "savedAt": "2026-09-11",
+          "minutes": 19
+        }
+      ]
+    },
+    {
+      "id": "el-nino",
+      "shelf": "weather",
+      "title": "El Nino",
+      "summary": "A warming of the tropical Pacific every few years that shifts rain and heat around the world.",
+      "points": [
+        "Trade winds weaken and warm water spreads east.",
+        "Its cooler opposite is called La Nina."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "El Niño–Southern Oscillation",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/El_Ni%C3%B1o%E2%80%93Southern_Oscillation",
+          "savedAt": "2026-12-01",
+          "minutes": 24
+        }
+      ]
+    },
+    {
+      "id": "fungal-networks",
+      "shelf": "forests",
+      "title": "Fungal networks",
+      "summary": "Fungi join with tree roots, trading water and minerals for sugar.",
+      "points": [
+        "Most land plants have partnerships like this.",
+        "How much trees help each other through them is still debated."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Mycorrhiza",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mycorrhiza",
+          "savedAt": "2026-10-02",
+          "minutes": 22
+        },
+        {
+          "kind": "article",
+          "title": "Mycorrhizal network",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mycorrhizal_network",
+          "savedAt": "2026-11-06",
+          "minutes": 17
+        }
+      ]
+    },
+    {
+      "id": "tree-rings",
+      "shelf": "forests",
+      "title": "Tree rings",
+      "summary": "Each year a tree adds a ring, so its wood keeps a record of its age and of past climate.",
+      "points": [
+        "Overlapping samples build timelines thousands of years long.",
+        "Wide rings usually mean good growing years."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Dendrochronology",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Dendrochronology",
+          "savedAt": "2026-10-12",
+          "minutes": 18
+        }
+      ]
+    },
+    {
+      "id": "giant-sequoias",
+      "shelf": "forests",
+      "title": "Giant sequoias",
+      "summary": "The largest trees on Earth by volume, native to the western Sierra Nevada in California.",
+      "points": [
+        "Their cones need the heat of fire to open well.",
+        "The biggest, General Sherman, holds about 1,500 cubic metres of wood."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Sequoiadendron giganteum",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sequoiadendron_giganteum",
+          "savedAt": "2026-10-19",
+          "minutes": 20
+        },
+        {
+          "kind": "article",
+          "title": "General Sherman (tree)",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/General_Sherman_(tree)",
+          "savedAt": "2026-08-15",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "spaced-repetition",
+      "shelf": "memory",
+      "title": "Spaced repetition",
+      "summary": "Reviewing something at growing intervals, just before you forget it, makes it last.",
+      "points": [
+        "It builds on Ebbinghaus's work on forgetting in the 1880s.",
+        "Trying to recall works better than reading again."
+      ],
+      "tags": [
+        "learning"
+      ],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Spaced repetition",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Spaced_repetition",
+          "savedAt": "2026-09-14",
+          "minutes": 19
+        },
+        {
+          "kind": "article",
+          "title": "Forgetting curve",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Forgetting_curve",
+          "savedAt": "2026-09-04",
+          "minutes": 11
+        }
+      ]
+    },
+    {
+      "id": "memory-palaces",
+      "shelf": "memory",
+      "title": "Memory palaces",
+      "summary": "Remembering a list by placing each item somewhere along a route you know well.",
+      "points": [
+        "Greek and Roman speakers used it to learn speeches.",
+        "Memory champions still rely on it."
+      ],
+      "tags": [
+        "learning"
+      ],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Method of loci",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Method_of_loci",
+          "savedAt": "2026-08-02",
+          "minutes": 17
+        }
+      ]
+    },
+    {
+      "id": "why-we-sleep",
+      "shelf": "memory",
+      "title": "Why we sleep",
+      "summary": "Sleep helps the brain settle new memories and clear waste, though much about it is still being worked out.",
+      "points": [
+        "Deep sleep and dreaming sleep seem to help with different kinds of memory.",
+        "Adults usually need seven hours or more."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Sleep and memory",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sleep_and_memory",
+          "savedAt": "2026-08-06",
+          "minutes": 23
+        },
+        {
+          "kind": "article",
+          "title": "Sleep",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sleep",
+          "savedAt": "2026-12-22",
+          "minutes": 35
+        }
+      ]
+    },
+    {
+      "id": "loss-aversion",
+      "shelf": "choices",
+      "title": "Loss aversion",
+      "summary": "Losing something tends to hurt more than gaining the same thing pleases.",
+      "points": [
+        "Kahneman and Tversky described it in prospect theory in 1979.",
+        "Later research debates how large and how general it is."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Loss aversion",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Loss_aversion",
+          "savedAt": "2026-09-20",
+          "minutes": 16
+        },
+        {
+          "kind": "article",
+          "title": "Prospect theory",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Prospect_theory",
+          "savedAt": "2026-08-18",
+          "minutes": 20
+        }
+      ]
+    },
+    {
+      "id": "the-prisoners-dilemma",
+      "shelf": "choices",
+      "title": "The prisoner's dilemma",
+      "summary": "A puzzle where two people each do what is best for themselves and both end up worse off.",
+      "points": [
+        "Playing it repeatedly makes cooperation possible.",
+        "Tit for tat, a very simple strategy, won Axelrod's early tournaments."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Prisoner's dilemma",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Prisoner%27s_dilemma",
+          "savedAt": "2026-11-19",
+          "minutes": 27
+        }
+      ]
+    },
+    {
+      "id": "sunk-costs",
+      "shelf": "choices",
+      "title": "Sunk costs",
+      "summary": "Carrying on with something because of what you already spent, not because it is still worth it.",
+      "points": [
+        "Only future costs and benefits should count.",
+        "It is also called the Concorde fallacy."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Sunk cost",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sunk_cost",
+          "savedAt": "2026-09-11",
+          "minutes": 12
+        }
+      ]
+    },
+    {
+      "id": "equal-temperament",
+      "shelf": "music",
+      "title": "Equal temperament",
+      "summary": "Tuning that splits the octave into twelve equal steps, so that a piece can be played in any key.",
+      "points": [
+        "Every interval except the octave is slightly off from its pure ratio.",
+        "Each step multiplies the pitch by the twelfth root of two."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Equal temperament",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Equal_temperament",
+          "savedAt": "2026-08-04",
+          "minutes": 22
+        }
+      ]
+    },
+    {
+      "id": "synthesizers",
+      "shelf": "music",
+      "title": "Synthesizers",
+      "summary": "Instruments that build sound from electronic waves instead of strings or air.",
+      "points": [
+        "Robert Moog's modular synthesizer appeared in 1964.",
+        "Filtering a rich wave is called subtractive synthesis."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Synthesizer",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Synthesizer",
+          "savedAt": "2026-12-10",
+          "minutes": 28
+        },
+        {
+          "kind": "article",
+          "title": "Moog synthesizer",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Moog_synthesizer",
+          "savedAt": "2026-11-21",
+          "minutes": 14
+        }
+      ]
+    },
+    {
+      "id": "polyrhythm",
+      "shelf": "music",
+      "title": "Polyrhythm",
+      "summary": "Two or more different rhythms played at once, such as three beats against two.",
+      "points": [
+        "It is central to much West African music.",
+        "The patterns meet again at regular points."
+      ],
+      "tags": [],
+      "items": [
+        {
+          "kind": "article",
+          "title": "Polyrhythm",
+          "source": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Polyrhythm",
+          "savedAt": "2026-09-16",
+          "minutes": 15
+        }
+      ]
+    }
+  ]
+}

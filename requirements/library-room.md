@@ -1,0 +1,37 @@
+---
+status: draft
+date: 2026-12-25
+author: sw
+---
+
+# 3D library room
+
+## Problem
+Things worth remembering get read and then forgotten. A list of links is not something anyone enjoys going back to.
+
+## Desired outcome (working backwards)
+A visitor opens the site and stands in a cozy wooden library with a fire burning. They walk up to a shelf, take down a book and read what was learned about that topic and where it came from.
+
+## Success criteria
+- A first-time visitor opens a book without being told how.
+- It works on a phone as well as a laptop.
+- Adding a topic means editing data, not code.
+
+## Requirements
+- A wooden room with a fire pit on one wall, and racks with shelves of books.
+- Clicking a shelf moves to it. Clicking a book opens it.
+- Each book is one topic: summary, points, optional note, saved items with links.
+- Every book is also reachable by keyboard, by search and by its own link.
+- Public, on Vercel, with sw's own domain.
+
+## Key questions
+- **Who is this for, specifically?** sw first, and anyone sw sends the link to.
+- **What's the smallest version that tests the core bet?** This one, with sample topics.
+- **What has to be true for this to work? What are we assuming?** That topics are short enough to read inside a book, and that six themes are enough for now.
+- **What's the biggest risk, and what would make this fail?** Filling the shelves by hand gets dropped. The saving backend from the earlier plan is the answer to that.
+- **What are we explicitly choosing not to do?** Saving from a phone, automatic summaries, digests and sign-in all come later.
+
+## Open questions
+- Which real themes go on the racks?
+- Which domain?
+- How does private material stay out once the backend fills the shelves?

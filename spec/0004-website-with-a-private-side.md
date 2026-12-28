@@ -1,5 +1,5 @@
 ---
-status: accepted, storage awaiting sw's confirmation
+status: accepted
 date: 2026-12-28
 deciders: sw
 ---

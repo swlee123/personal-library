@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { formatDate, formatMinutes, library, relatedTo, shelfById, siteOf, type Item, type Kind, type PlacedShelf } from '../library'
+import { formatDate, formatMinutes, relatedTo, shelfById, siteOf, type Item, type Kind, type PlacedShelf } from '../library'
 
 const WORDS: Record<Kind, { name: string; by: string; link: string; length: string }> = {
   book: { name: 'Book', by: 'by', link: 'See it on', length: 'to read' },
@@ -38,7 +38,7 @@ export function OpenItem({ item, shelf, onClose, previous, next, onPick }: Props
           {item.note && <blockquote>{item.note}</blockquote>}
           {item.url && <a className="source" href={item.url} target="_blank" rel="noreferrer">{words.link} {siteOf(item.url)}</a>}
           <p className="added">
-            {item.minutes && `About ${formatMinutes(item.minutes)} ${words.length}. `}Added on {formatDate(item.addedAt)}{library.sample && ' (sample)'}
+            {item.minutes && `About ${formatMinutes(item.minutes)} ${words.length}. `}Added on {formatDate(item.addedAt)}{item.sample && ' (sample)'}
           </p>
         </div>
         <div className="page right">

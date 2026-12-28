@@ -5,10 +5,10 @@ Canonical, tool-agnostic rules for any AI coding agent (Claude Code, Codex, Curs
 If a repo built from this template contains subprojects, the nearest `AGENTS.md` in the directory tree wins for that subtree.
 
 ## 0. Project Context (fill in per project)
-- **Stack:** Vite, React 19, TypeScript, three.js through React Three Fiber. A static site, hosted on Vercel.
-- **Build / test / lint commands:** `npm run dev`, `npm test`, `npm run typecheck`, `npm run build` (also checks the library data).
-- **Entry points:** `src/App.tsx` (page and controls), `src/scene/Scene.tsx` (the 3D room), `content/library.json` (the books).
-- **Anything else an agent needs to know before touching code:** Names follow TypeScript convention (`camelCase`, `PascalCase` components). The site is public, so everything in `content/library.json` is public. In development, `?step` stops the draw loop and `window.step(seconds)` draws one frame, for testing without a graphics card.
+- **Stack:** Next.js (App Router), React 19, TypeScript, Postgres on Neon, Vercel Blob for pictures, three.js through React Three Fiber. Hosted on Vercel.
+- **Build / test / lint commands:** `npm run setup` (makes the tables), `npm run dev`, `npm test`, `npm run typecheck`, `npm run build`.
+- **Entry points:** `src/app` (pages), `src/server` (everything that reads or writes data), `src/actions.ts` (what the pages can change), `src/scene/Scene.tsx` (the 3D room), `db/schema.sql`.
+- **Anything else an agent needs to know before touching code:** Names follow TypeScript convention (`camelCase`, `PascalCase` components). The repository is public, so private content belongs in the database only. Every function in `src/server` that touches private data checks for the owner itself; pages and actions must not be the only check. In development, `?step` stops the draw loop and `window.step(seconds)` draws one frame, for testing without a graphics card.
 
 ## 1. Scope & Priority
 1. Direct, explicit instructions from the user in the current conversation.

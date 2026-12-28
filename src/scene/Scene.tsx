@@ -20,7 +20,7 @@ interface Props {
 }
 
 // During development, ?step draws frames only when asked, through window.step(seconds).
-const STEP = import.meta.env.DEV && new URLSearchParams(location.search).has('step')
+const STEP = process.env.NODE_ENV === 'development' && new URLSearchParams(location.search).has('step')
 
 export default function Scene({ view, hovered, still, onHover, onPick, onReady }: Props) {
   const slide = useRef(0)

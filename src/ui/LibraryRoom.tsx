@@ -1,14 +1,14 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { itemById, itemsOn, library, rackBeside, rackById, shelfById } from './library'
-import { walkSeconds } from './scene/motion'
-import { Catalogue } from './ui/Catalogue'
-import { OpenItem } from './ui/OpenItem'
-import { idBeside, useView } from './useView'
+import { itemById, itemsOn, library, rackBeside, rackById, shelfById } from '../library'
+import { walkSeconds } from '../scene/motion'
+import { Catalogue } from './Catalogue'
+import { OpenItem } from './OpenItem'
+import { idBeside, useView } from '../useView'
 
 // The spines are painted with this font, so it has to be there before the room is built.
 const Scene = lazy(async () => {
   const fonts = Promise.all(['500', '700'].map((w) => document.fonts.load(`${w} 40px Alegreya`))).catch(() => {})
-  const [scene, { loadAssets }] = await Promise.all([import('./scene/Scene'), import('./scene/assets')])
+  const [scene, { loadAssets }] = await Promise.all([import('../scene/Scene'), import('../scene/assets')])
   await Promise.all([fonts, loadAssets()])
   return scene
 })
@@ -44,7 +44,7 @@ function useReducedMotion() {
   return still
 }
 
-export function App() {
+export function LibraryRoom() {
   const [view, go] = useView()
   const [hovered, setHovered] = useState<string>()
   const [ready, setReady] = useState(false)
@@ -97,11 +97,11 @@ export function App() {
       onPick={pick} onClose={() => go(shelf?.id ?? home.rack.id)}
     />
   )
-  const sample = library.sample && <p className="sample">Sample items, to show how it works</p>
+  const sample = library.items.some((i) => i.sample) && <p className="sample">Sample items, to show how it works</p>
 
   if (!canDraw3D) {
     return (
-      <main className="plain">
+      <main className="library plain">
         <h1>Personal library</h1>
         <p>The 3D room can’t be shown here, so this is everything on the shelves.</p>
         {sample}
@@ -115,7 +115,7 @@ export function App() {
   const pointedItem = hovered ? itemById(hovered) : undefined
 
   return (
-    <main className="room">
+    <main className="library room">
       <RoomGuard onFail={onFail}>
         <Suspense>
           <Scene view={view} hovered={hovered} still={still} onHover={setHovered} onPick={pick} onReady={onReady} />
@@ -128,9 +128,12 @@ export function App() {
           <h1>Personal library</h1>
           {sample}
         </div>
+        <nav>
+          <a href="/">Home</a>
         <button aria-expanded={listOpen} aria-controls="list" onClick={() => setListOpen(!listOpen)}>
           {listOpen ? 'Close list' : 'Full list'}
         </button>
+        </nav>
       </header>
 
       {listOpen && <aside id="list"><Catalogue onPick={pick} /></aside>}

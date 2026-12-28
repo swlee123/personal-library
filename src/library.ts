@@ -1,4 +1,4 @@
-import data from '../content/library.json'
+import racks from './racks.json'
 import room from './scene/room.json'
 
 export type Kind = 'book' | 'article' | 'video' | 'podcast' | 'repo'
@@ -9,35 +9,39 @@ export interface Item {
   title: string
   /** Author, channel, magazine, host or GitHub owner. */
   by: string
-  url?: string
+  url?: string | null
   /** YYYY-MM-DD */
   addedAt: string
   /** Reading, watching or listening time. More minutes make a thicker book. */
-  minutes?: number
+  minutes?: number | null
   summary: string
   points: string[]
-  note?: string
+  note?: string | null
   /** Items that share a tag point to each other, across categories. */
   tags: string[]
+  /** An example, which the pages say. */
+  sample?: boolean
 }
 
 export interface Shelf { id: string; name: string }
 /** Each rack holds one category, and its kind decides what the things on it look like. */
 export interface Rack { id: string; name: string; kind: Kind; color: string; shelves: Shelf[] }
 
-export interface Library {
-  /** True while the shelves hold example items. The site then says so. */
-  sample?: boolean
-  racks: Rack[]
-  items: Item[]
-}
+/** Racks are fixed with the room. The items come from the database when the page opens. */
+export const library = { racks: racks as Rack[], items: [] as Item[] }
 
-export const library = data as Library
-
-const itemsById = new Map(library.items.map((i) => [i.id, i]))
+const itemsById = new Map<string, Item>()
 const itemsByShelf = new Map<string, Item[]>()
-for (const item of library.items) {
-  itemsByShelf.set(item.shelf, [...(itemsByShelf.get(item.shelf) ?? []), item])
+
+/** Has to run before the room is drawn. */
+export function fillShelves(items: Item[]) {
+  library.items = items
+  itemsById.clear()
+  itemsByShelf.clear()
+  for (const item of items) {
+    itemsById.set(item.id, item)
+    itemsByShelf.set(item.shelf, [...(itemsByShelf.get(item.shelf) ?? []), item])
+  }
 }
 
 /** Every shelf, with where it sits in the room. */

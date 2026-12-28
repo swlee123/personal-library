@@ -12,6 +12,7 @@
 * { box-sizing: border-box; min-width: 0; }
 html, body, #root { height: 100%; }
 body { margin: 0; background: var(--night); color: var(--ink); font: 17px/1.5 var(--text); overflow: hidden; overscroll-behavior: none; }
+html { overscroll-behavior: none; }
 h1, h2, h3, p, ul, blockquote { margin: 0; padding: 0; }
 h1, h2, h3 { font-family: var(--title); line-height: 1.08; text-wrap: balance; }
 ul { list-style: none; }
@@ -47,6 +48,8 @@ footer {
 footer.close-up { background: linear-gradient(transparent, rgb(28 32 41 / .85) 65%); }
 .hint { font-size: 18px; padding: 8px 18px; border-radius: 6px; background: rgb(28 32 41 / .55); text-align: center; }
 .hint strong { font: 700 22px var(--title); }
+.tip { min-height: 30px; font-size: 17px; text-align: center; }
+.tip strong { font: 700 21px var(--title); }
 .steps { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
 .steps h2 { font-size: 27px; min-width: 190px; text-align: center; }
 .steps small { display: block; font: 400 15px var(--text); color: #dfe0e2; }

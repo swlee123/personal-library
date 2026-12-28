@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatMinutes, itemById, library, relatedTo, siteOf } from '../src/library'
+import { formatMinutes, itemById, library, rackBeside, relatedTo, siteOf } from '../src/library'
 
 test.each([
   ['https://www.youtube.com/watch?v=x', 'YouTube'],
@@ -25,4 +25,11 @@ test('long times are told in hours', () => {
 
 test('the five categories each have a rack', () => {
   expect(library.racks.map((r) => r.kind).sort()).toEqual(['article', 'book', 'podcast', 'repo', 'video'])
+})
+
+test('stepping to the right visits every category as they stand along the walls, and comes back round', () => {
+  const visited = [library.racks[0]]
+  while (visited.length <= library.racks.length) visited.push(rackBeside(visited.at(-1)!, 1))
+  expect(visited.map((r) => r.id)).toEqual(['books', 'videos', 'repos', 'podcasts', 'articles', 'books'])
+  expect(rackBeside(library.racks[0], -1).id).toBe('articles')
 })

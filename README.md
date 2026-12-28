@@ -1,6 +1,6 @@
 # Personal library
 
-A website that shows what I have been reading as a 3D library room, with a fire going. There is a bookcase each for books, articles, videos, podcasts and GitHub repos. Click a shelf to walk up to it, then click something on it to open it.
+A website that shows what I have been reading as a 3D library room, with a fire going. There is a bookcase each for books, articles, videos, podcasts and GitHub repos. Click a bookcase to walk up to it, swipe sideways for the next one, and click something to open it.
 
 ## Run it
 

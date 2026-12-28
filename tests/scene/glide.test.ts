@@ -1,12 +1,16 @@
 import { describe, expect, test } from 'vitest'
-import { allShelves } from '../../src/library'
+import { allShelves, library } from '../../src/library'
 import { glide, poseFrom, positionOf, type Pose } from '../../src/scene/glide'
-import { RACK_BOX, ROOM, ROOM_CENTRE, ROOM_FOV, roomCamera, SHELF_FOV, shelfCamera } from '../../src/scene/layout'
+import { RACK_BOX, rackCamera, ROOM, ROOM_CENTRE, ROOM_FOV, roomCamera, SHELF_FOV, shelfCamera } from '../../src/scene/layout'
 
 const ASPECT = 1.6
 const room = poseFrom(roomCamera(ASPECT, Math.PI / 4, 0.6, 1), ROOM_CENTRE, ROOM_FOV, 1.4)
 const at = (shelf: (typeof allShelves)[number]) => {
   const { position, target } = shelfCamera(shelf, ASPECT, 0)
+  return poseFrom(position, target, SHELF_FOV, 2)
+}
+const front = (rackIndex: number) => {
+  const { position, target } = rackCamera(rackIndex, ASPECT)
   return poseFrom(position, target, SHELF_FOV, 2)
 }
 const steps = (from: Pose, to: Pose) => Array.from({ length: 61 }, (_, i) => glide(from, to, i / 60))
@@ -28,12 +32,13 @@ describe.each(allShelves.map((s) => [s.id, s] as const))('walking to %s', (_, sh
   })
 })
 
-test('no walk between shelves goes through a wall or a bookcase', () => {
-  const front = -ROOM.half + RACK_BOX.depth + 0.3
-  for (const from of allShelves) for (const to of allShelves) {
-    for (const pose of steps(at(from), at(to))) {
+test('no walk between shelves and racks goes through a wall or a bookcase', () => {
+  const edge = -ROOM.half + RACK_BOX.depth + 0.3
+  const places = [...allShelves.map(at), ...library.racks.map((_, i) => front(i))]
+  for (const from of places) for (const to of places) {
+    for (const pose of steps(from, to)) {
       const { x, y, z } = positionOf(pose)
-      expect(Math.min(x, z)).toBeGreaterThan(front)
+      expect(Math.min(x, z)).toBeGreaterThan(edge)
       expect(y).toBeGreaterThan(0.3)
     }
   }

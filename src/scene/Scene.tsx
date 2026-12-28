@@ -37,12 +37,12 @@ export default function Scene({ view, hovered, still, onHover, onPick, onReady }
         <Model />
         <Fire />
         {library.racks.map((rack, i) => {
-          const here = view.shelf?.rack === rack
-          const ownsHover = hovered && (here || rack.shelves.some((s) => s.id === hovered))
+          const here = view.rack === rack
+          const ownsHover = hovered && (here || rack.id === hovered)
           return (
             <Rack
               key={rack.id} rack={rack} index={i} slide={slide} onHover={onHover} onPick={onPick}
-              activeShelf={here ? view.shelf!.id : undefined}
+              active={here} closeUp={here && !!view.shelf}
               hovered={ownsHover ? hovered : undefined}
               openItem={here ? view.item?.id : undefined}
             />

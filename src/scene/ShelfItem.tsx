@@ -2,7 +2,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Color, MathUtils, type Group, type ShaderMaterial } from 'three'
 import type { Kind } from '../library'
-import { LEAN_BACK, RACK, shelfDistance, type ItemPlace } from './layout'
+import { LEAN_BACK, readingSpot, type ItemPlace } from './layout'
 import { bookMaterial, type ShelfLight } from './lit'
 import { useStillness } from './motion'
 import { shapes } from './shapes'
@@ -26,12 +26,14 @@ interface Props {
   slide: RefObject<number>
   raised: boolean
   open: boolean
+  shelfIndex: number
+  closeUp: boolean
   onPoint: (e: ThreeEvent<PointerEvent>) => void
   onOut: () => void
   onClick: (e: ThreeEvent<MouseEvent>) => void
 }
 
-export function ShelfItem({ place, kind, color, light, slide, raised, open, onPoint, onOut, onClick }: Props) {
+export function ShelfItem({ place, kind, color, light, slide, raised, open, shelfIndex, closeUp, onPoint, onOut, onClick }: Props) {
   const { item, thickness, height, depth, x, z, faceOut, seed } = place
   const ref = useRef<Group>(null)
   const still = useStillness()
@@ -62,9 +64,8 @@ export function ShelfItem({ place, kind, color, light, slide, raised, open, onPo
   useFrame(({ size }, dt) => {
     const g = ref.current!
     const speed = still ? 1000 : 5
-    const distance = shelfDistance(size.width / size.height)
     const to = open
-      ? { x: slide.current, y: RACK.shelfHeight * 0.36 + 0.12, z: RACK.depth + distance - 1.1, turn: -Math.PI / 2, tilt: 0 }
+      ? { x: slide.current, ...readingSpot(size.width / size.height, shelfIndex, closeUp), turn: -Math.PI / 2, tilt: 0 }
       : { x, y: height / 2 + (raised ? 0.012 : 0), z: z + (raised ? 0.085 : 0), turn: restTurn, tilt: raised ? restTilt + 0.05 : restTilt }
     g.position.z = damp(g.position.z, to.z, speed, dt)
     // It clears its neighbours before it moves sideways or turns.

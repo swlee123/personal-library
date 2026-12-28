@@ -62,7 +62,7 @@ export function shelfSlide(aspect: number) {
   return Math.max(0, RACK.width / 2 - shelfDistance(aspect) * tan * aspect)
 }
 
-/** Shelf view, in rack coordinates turned into room coordinates. */
+/** One shelf up close, in room coordinates. */
 export function shelfCamera(shelf: PlacedShelf, aspect: number, slide: number) {
   const slot = RACK_SLOTS[shelf.rackIndex]
   const turn = new Euler(0, slot.rotation, 0)
@@ -70,6 +70,35 @@ export function shelfCamera(shelf: PlacedShelf, aspect: number, slide: number) {
   const target = new Vector3(slide, y, RACK.depth).applyEuler(turn).add(slot.position)
   const position = new Vector3(slide, y + 0.12, RACK.depth + shelfDistance(aspect)).applyEuler(turn).add(slot.position)
   return { position, target }
+}
+
+/** Room above a rack for the page's title, and below it for the buttons. */
+const ABOVE_RACK = 0.4
+const BELOW_RACK = 0.8
+const BESIDE_RACK = 0.08
+const RACK_LIFT = 0.07
+
+/** Whole rack view, in rack coordinates. */
+function rackEye(aspect: number) {
+  const span = Math.max((RACK_BOX.height + ABOVE_RACK + BELOW_RACK) / 2, (RACK.width / 2 + BESIDE_RACK) / aspect)
+  const target = new Vector3(0, (RACK_BOX.height + ABOVE_RACK - BELOW_RACK) / 2, RACK.depth)
+  const position = new Vector3(0, Math.sin(RACK_LIFT), Math.cos(RACK_LIFT)).multiplyScalar(span / tan).add(target)
+  return { position, target }
+}
+
+export function rackCamera(rackIndex: number, aspect: number) {
+  const slot = RACK_SLOTS[rackIndex]
+  const turn = new Euler(0, slot.rotation, 0)
+  const { position, target } = rackEye(aspect)
+  return { position: position.applyEuler(turn).add(slot.position), target: target.applyEuler(turn).add(slot.position) }
+}
+
+/** Where something taken off a shelf is held up to the visitor, in that shelf's coordinates. */
+export function readingSpot(aspect: number, shelfIndex: number, closeUp: boolean) {
+  if (closeUp) return { y: RACK.shelfHeight * 0.36 + 0.12, z: RACK.depth + shelfDistance(aspect) - 1.1 }
+  const { position, target } = rackEye(aspect)
+  const spot = target.sub(position).setLength(1.1).add(position)
+  return { y: spot.y - shelfFloor(shelfIndex), z: spot.z }
 }
 
 export const ROOM_FOV = 20

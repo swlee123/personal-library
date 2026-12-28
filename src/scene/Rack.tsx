@@ -2,7 +2,7 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { memo, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { Color, InstancedMesh, Object3D } from 'three'
 import type { Item, Kind, Rack as RackData } from '../library'
-import { arrangeShelf, BOOK_FRONT, RACK, RACK_BOX, RACK_SLOTS, RACK_TOP, shelfAtHeight, shelfFloor, type Place } from './layout'
+import { arrangeShelf, BOOK_FRONT, RACK, RACK_BOX, RACK_SLOTS, RACK_TOP, shelfFloor, type Place } from './layout'
 import { bookMaterial, glowMaterial, shelfLight, type ShelfLight } from './lit'
 import { shapes } from './shapes'
 import { PAPER, ShelfItem } from './ShelfItem'
@@ -13,9 +13,11 @@ const { width: W, depth: D, shelfHeight, board } = RACK
 export interface RackProps {
   rack: RackData
   index: number
-  /** The shelf being looked at, if it is on this rack. */
-  activeShelf?: string
-  /** The shelf or item under the pointer, or focused by keyboard. */
+  /** The visitor stands in front of this rack. */
+  active: boolean
+  /** And looks at one shelf of it up close. */
+  closeUp: boolean
+  /** The rack or item under the pointer, or focused by keyboard. */
   hovered?: string
   openItem?: string
   slide: RefObject<number>
@@ -25,33 +27,32 @@ export interface RackProps {
 
 export const isClick = (e: ThreeEvent<MouseEvent>) => e.delta < 10
 
-export const Rack = memo(function Rack({ rack, index, activeShelf, hovered, openItem, slide, onHover, onPick }: RackProps) {
+export const Rack = memo(function Rack({ rack, index, active, closeUp, hovered, openItem, slide, onHover, onPick }: RackProps) {
   const slot = RACK_SLOTS[index]
   return (
     <group position={slot.position} rotation-y={slot.rotation}>
       <Sign name={rack.name} index={index} />
-      {!activeShelf && <WholeRack index={index} onHover={onHover} onPick={onPick} />}
+      {!active && <WholeRack id={rack.id} onHover={onHover} onPick={onPick} />}
       {rack.shelves.map((shelf, i) => (
         <Shelf
           key={shelf.id} id={shelf.id} name={shelf.name} kind={rack.kind} color={rack.color} rackIndex={index} index={i} seed={index * 3 + i + 1}
-          active={activeShelf === shelf.id} hovered={hovered} openItem={openItem} slide={slide} onHover={onHover} onPick={onPick}
+          active={active} closeUp={closeUp} lit={hovered === rack.id} hovered={hovered} openItem={openItem} slide={slide} onHover={onHover} onPick={onPick}
         />
       ))}
     </group>
   )
 })
 
-/** From across the room, every part of a bookcase leads to its nearest shelf. */
-function WholeRack({ index, onHover, onPick }: { index: number } & Pick<RackProps, 'onHover' | 'onPick'>) {
+/** From across the room, every part of a bookcase leads to it. */
+function WholeRack({ id, onHover, onPick }: { id: string } & Pick<RackProps, 'onHover' | 'onPick'>) {
   return (
     <mesh
       position={[0, RACK_BOX.height / 2, RACK_BOX.depth / 2]} visible={false}
-      onPointerMove={(e) => { e.stopPropagation(); onHover(shelfAtHeight(index, e.point.y)?.id) }}
+      onPointerMove={(e) => { e.stopPropagation(); onHover(id) }}
       onPointerOut={() => onHover(undefined)}
       onClick={(e) => {
         e.stopPropagation()
-        const shelf = shelfAtHeight(index, e.point.y)
-        if (shelf && isClick(e)) onPick(shelf.id)
+        if (isClick(e)) onPick(id)
       }}
     >
       <boxGeometry args={[W, RACK_BOX.height, RACK_BOX.depth]} />
@@ -68,7 +69,7 @@ function Sign({ name, index }: { name: string; index: number }) {
   )
 }
 
-interface ShelfProps extends Omit<RackProps, 'rack' | 'index' | 'activeShelf'> {
+interface ShelfProps extends Omit<RackProps, 'rack' | 'index'> {
   id: string
   name: string
   kind: Kind
@@ -76,23 +77,20 @@ interface ShelfProps extends Omit<RackProps, 'rack' | 'index' | 'activeShelf'> {
   rackIndex: number
   index: number
   seed: number
-  active: boolean
+  lit: boolean
 }
 
-function Shelf({ id, name, kind, color, rackIndex, index, seed, active, hovered, openItem, slide, onHover, onPick }: ShelfProps) {
+function Shelf({ id, name, kind, color, rackIndex, index, seed, active, closeUp, lit, hovered, openItem, slide, onHover, onPick }: ShelfProps) {
   const { items, blanks } = useMemo(() => arrangeShelf(id, seed), [id, seed])
   const light = useMemo(() => shelfLight(rackIndex, index), [rackIndex, index])
   const plate = useMemo(() => bookMaterial(light, '#ffffff', signTexture(name, 'brass')), [light, name])
   const glow = useMemo(() => glowMaterial('#ffab52', 0.55), [])
   const floor = shelfFloor(index)
-  const lit = hovered === id && !active
 
   const pick = (e: ThreeEvent<MouseEvent>, item?: Item) => {
     e.stopPropagation()
     if (!isClick(e)) return
-    // From across the room a click walks up to the shelf. Up close it takes the thing itself.
-    if (!active) onPick(id)
-    else if (item) onPick(item.id)
+    onPick(item ? item.id : id)
   }
 
   return (
@@ -100,7 +98,7 @@ function Shelf({ id, name, kind, color, rackIndex, index, seed, active, hovered,
       <mesh
         position={[0, shelfHeight / 2 - board / 2, 0.034]} visible={false}
         // Move, not over: walking up to a shelf changes what the thing already under the pointer means.
-        onPointerMove={(e) => { e.stopPropagation(); onHover(active ? undefined : id) }}
+        onPointerMove={(e) => { e.stopPropagation(); onHover(undefined) }}
         onPointerOut={() => onHover(undefined)}
       >
         <planeGeometry args={[W, shelfHeight]} />
@@ -110,8 +108,8 @@ function Shelf({ id, name, kind, color, rackIndex, index, seed, active, hovered,
       {items.map((place) => (
         <ShelfItem
           key={place.item.id} place={place} kind={kind} color={color} light={light} slide={slide}
-          raised={active && hovered === place.item.id} open={openItem === place.item.id}
-          onPoint={(e) => { e.stopPropagation(); onHover(active ? place.item.id : id) }}
+          raised={active && hovered === place.item.id} open={openItem === place.item.id} shelfIndex={index} closeUp={closeUp}
+          onPoint={(e) => { e.stopPropagation(); onHover(place.item.id) }}
           onOut={() => onHover(undefined)}
           onClick={(e) => pick(e, place.item)}
         />

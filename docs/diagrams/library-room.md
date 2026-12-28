@@ -4,13 +4,17 @@
 
 ```mermaid
 flowchart LR
-  room[Room with the fire] -->|click a shelf| shelf[Close to a shelf]
-  shelf -->|click an item| item[Open item]
+  room[Room with the fire] -->|click a bookcase| rack[Whole bookcase]
+  rack -->|swipe sideways| rack
+  rack -->|zoom in, or click a shelf| shelf[Close to a shelf]
+  shelf -->|zoom out| rack
+  rack -->|click an item| item[Open item]
+  shelf -->|click an item| item
   room -->|Full list: search| item
   link[Shared link] --> item
   item -->|related item| item
-  item -->|put back| shelf
-  shelf -->|back| room
+  item -->|put back| rack
+  rack -->|back| room
 ```
 
 ## Where the items come from

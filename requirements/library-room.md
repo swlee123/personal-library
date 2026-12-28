@@ -21,7 +21,8 @@ A visitor opens the site and stands in a cozy wooden library with a fire burning
 - A wooden room with a fire pit on one wall, and racks with shelves of books.
 - Seen as a cutaway from above its open corner, with realistic light and soft shadows.
 - Separate categories for books, online articles, videos (YouTube, Bilibili and others), podcasts and GitHub repos, each with its own bookcase and look.
-- Clicking a shelf walks the view to the front of it in one smooth movement, and back again. Visitors whose device asks for less motion arrive at once. Clicking something on it opens it.
+- Clicking a bookcase walks the view to the front of it in one smooth movement, with the whole bookcase in view, and back again. Visitors whose device asks for less motion arrive at once. Clicking something on it opens it.
+- A sideways swipe on a trackpad or touch screen moves to the next category. Zooming in shows one shelf up close.
 - Each item has a summary, points, an optional note, a link to the original and links to related items.
 - Every item is also reachable by keyboard, by search and by its own link.
 - Public, on Vercel, with sw's own domain.

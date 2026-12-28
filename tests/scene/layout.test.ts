@@ -1,7 +1,7 @@
-import { Ray } from 'three'
+import { PerspectiveCamera, Ray, Vector3 } from 'three'
 import { describe, expect, test } from 'vitest'
 import { allShelves, library, itemsOn } from '../../src/library'
-import { arrangeShelf, lookAlong, RACK, RACK_SLOTS, ROOM, roomCamera, shelfCamera, shelfDistance, shelfSlide, type ItemPlace, type Place } from '../../src/scene/layout'
+import { arrangeShelf, lookAlong, RACK, RACK_BOX, RACK_SLOTS, rackCamera, ROOM, roomCamera, SHELF_FOV, shelfCamera, shelfDistance, shelfSlide, type ItemPlace, type Place } from '../../src/scene/layout'
 
 const inner = RACK.width - RACK.side * 2
 const edges = (b: Place | ItemPlace) => {
@@ -51,6 +51,22 @@ test.each([0.45, 1, 1.78, 2.4])('cameras stay on the open side of the walls at w
   const above = roomCamera(aspect, Math.PI / 4, 0.6, 1)
   expect(Math.min(above.x, above.z)).toBeGreaterThan(ROOM.half)
   expect(shelfDistance(aspect)).toBeLessThanOrEqual(3)
+})
+
+describe.each(library.racks.map((r, i) => [r.id, i] as const))('standing in front of %s', (_, index) => {
+  test.each([0.45, 0.6, 1, 1.78, 2.4])('the whole rack is in view at width/height %d', (aspect) => {
+    const { position, target } = rackCamera(index, aspect)
+    const camera = new PerspectiveCamera(SHELF_FOV, aspect)
+    camera.position.copy(position)
+    camera.lookAt(target)
+    camera.updateMatrixWorld()
+    const { position: at, rotation } = RACK_SLOTS[index]
+    for (const x of [-RACK.width / 2, RACK.width / 2]) for (const y of [0, RACK_BOX.height]) {
+      const corner = new Vector3(x, y, RACK_BOX.depth).applyAxisAngle(new Vector3(0, 1, 0), rotation).add(at).project(camera)
+      expect(Math.abs(corner.x)).toBeLessThan(1)
+      expect(Math.abs(corner.y)).toBeLessThan(1)
+    }
+  })
 })
 
 test.each(allShelves.map((s) => [s.id, s] as const))('looking from above at %s finds that shelf', (id, shelf) => {

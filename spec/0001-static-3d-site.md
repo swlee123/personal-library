@@ -1,5 +1,5 @@
 ---
-status: accepted, room modelling superseded by 0002, topics and racks by 0003
+status: superseded by 0002 (room modelling), 0003 (topics and racks) and 0004 (static site, data file)
 date: 2026-12-25
 deciders: sw
 ---

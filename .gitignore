@@ -1,10 +1,14 @@
 *.swp
 .DS_Store
 .env*
+!.env.example
+.images
+.next
+next-env.d.ts
 .idea/
 .venv
 .vercel
 .vscode/
 Thumbs.db
-dist
 node_modules
+*.tsbuildinfo

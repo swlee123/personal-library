@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest'
-import { formatMinutes, itemById, library, rackBeside, relatedTo, siteOf } from '../src/library'
+import sample from '../content/sample_library.json'
+import { fillShelves, formatMinutes, itemById, library, rackBeside, relatedTo, siteOf } from '../src/library'
+
+fillShelves(sample)
 
 test.each([
   ['https://www.youtube.com/watch?v=x', 'YouTube'],

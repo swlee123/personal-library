@@ -1,0 +1,61 @@
+import 'server-only'
+import { slugify } from '../slug'
+import { isId, query } from './db'
+import { ownerOnly, requireOwner } from './session'
+
+export interface WritingLink { slug: string; title: string; publishedAt: Date }
+export interface Writing { id: string; title: string; body: string; slug: string | null; publishedAt: Date | null }
+
+const FIELDS = 'id, title, body, slug, published_at as "publishedAt"'
+
+export const publishedWritings = () =>
+  query<WritingLink>(`select slug, title, published_at as "publishedAt" from writings where published_at is not null order by published_at desc`)
+
+export async function publishedWriting(slug: string) {
+  const [writing] = await query<Writing>(`select ${FIELDS} from writings where slug = $1 and published_at is not null`, [slug])
+  return writing
+}
+
+export async function drafts() {
+  await ownerOnly()
+  return query<{ id: string; title: string }>('select id, title from writings where published_at is null order by updated_at desc')
+}
+
+export async function writingById(id: string) {
+  await requireOwner(`/write/${id}`)
+  if (!isId(id)) return undefined
+  const [writing] = await query<Writing>(`select ${FIELDS} from writings where id = $1`, [id])
+  return writing
+}
+
+export async function createWriting() {
+  await ownerOnly()
+  const [{ id }] = await query<{ id: string }>('insert into writings default values returning id')
+  return id
+}
+
+export async function saveWriting(id: string, title: string, body: string) {
+  await ownerOnly()
+  await query('update writings set title = $2, body = $3, updated_at = now() where id = $1', [id, title.trim(), body])
+}
+
+/** The address is chosen the first time and then kept, so shared links go on working. */
+export async function publishWriting(id: string) {
+  await ownerOnly()
+  const [writing] = await query<{ title: string; slug: string | null }>('select title, slug from writings where id = $1', [id])
+  const base = slugify(writing.title)
+  let slug = writing.slug ?? base
+  for (let n = 2; !writing.slug && (await query('select 1 from writings where slug = $1', [slug])).length; n++) slug = `${base}-${n}`
+  await query('update writings set slug = $2, published_at = coalesce(published_at, now()) where id = $1', [id, slug])
+  return slug
+}
+
+export async function unpublishWriting(id: string) {
+  await ownerOnly()
+  await query('update writings set published_at = null where id = $1', [id])
+}
+
+export async function deleteWriting(id: string) {
+  await ownerOnly()
+  await query('delete from writings where id = $1', [id])
+}

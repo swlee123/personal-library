@@ -10,7 +10,7 @@ author: sw
 Things worth remembering get read and then forgotten. A list of links is not something anyone enjoys going back to.
 
 ## Desired outcome (working backwards)
-A visitor opens the site and stands in a cozy wooden library with a fire burning. They walk up to a shelf, take down a book, article, video, podcast or GitHub repo and read what was learned from it.
+sw signs in, opens the library and stands in a cozy wooden library with a fire burning. They walk up to a shelf, take down a book, article, video, podcast or GitHub repo and read what was learned from it.
 
 ## Success criteria
 - A first-time visitor opens something without being told how.
@@ -25,16 +25,15 @@ A visitor opens the site and stands in a cozy wooden library with a fire burning
 - A sideways swipe on a trackpad or touch screen moves to the next category. Zooming in shows one shelf up close.
 - Each item has a summary, points, an optional note, a link to the original and links to related items.
 - Every item is also reachable by keyboard, by search and by its own link.
-- Public, on Vercel, with sw's own domain.
+- Private, behind the sign-in described in [website.md](website.md). It was public at first.
 
 ## Key questions
-- **Who is this for, specifically?** sw first, and anyone sw sends the link to.
+- **Who is this for, specifically?** sw.
 - **What's the smallest version that tests the core bet?** This one, with sample items.
 - **What has to be true for this to work? What are we assuming?** That notes are short enough to read inside a book, and that five categories with three subjects each are enough for now.
 - **What's the biggest risk, and what would make this fail?** Filling the shelves by hand gets dropped. The saving backend from the earlier plan is the answer to that.
-- **What are we explicitly choosing not to do?** Saving from a phone, automatic summaries, digests and sign-in all come later.
+- **What are we explicitly choosing not to do?** Saving from a phone, automatic summaries, and digests all come later.
 
 ## Open questions
 - Which subjects go on the three shelves of each bookcase?
-- Which domain?
-- How does private material stay out once the backend fills the shelves?
+- How does sw add items on the site?

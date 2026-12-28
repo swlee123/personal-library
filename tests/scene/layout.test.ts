@@ -1,8 +1,10 @@
 import { PerspectiveCamera, Ray, Vector3 } from 'three'
 import { describe, expect, test } from 'vitest'
-import { allShelves, library, itemsOn } from '../../src/library'
+import sample from '../../content/sample_library.json'
+import { allShelves, fillShelves, itemsOn, library } from '../../src/library'
 import { arrangeShelf, lookAlong, RACK, RACK_BOX, RACK_SLOTS, rackCamera, ROOM, roomCamera, SHELF_FOV, shelfCamera, shelfDistance, shelfSlide, type ItemPlace, type Place } from '../../src/scene/layout'
 
+fillShelves(sample)
 const inner = RACK.width - RACK.side * 2
 const edges = (b: Place | ItemPlace) => {
   const left = b.x - ('faceOut' in b && b.faceOut ? b.depth : b.width) / 2

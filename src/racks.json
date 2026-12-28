@@ -1,0 +1,102 @@
+[
+  {
+    "id": "books",
+    "name": "Books",
+    "kind": "book",
+    "color": "#8c2f2a",
+    "shelves": [
+      {
+        "id": "books-science",
+        "name": "Science"
+      },
+      {
+        "id": "books-technology",
+        "name": "Technology"
+      },
+      {
+        "id": "books-culture",
+        "name": "Culture"
+      }
+    ]
+  },
+  {
+    "id": "articles",
+    "name": "Articles",
+    "kind": "article",
+    "color": "#1f5a7a",
+    "shelves": [
+      {
+        "id": "articles-science",
+        "name": "Science"
+      },
+      {
+        "id": "articles-technology",
+        "name": "Technology"
+      },
+      {
+        "id": "articles-culture",
+        "name": "Culture"
+      }
+    ]
+  },
+  {
+    "id": "videos",
+    "name": "Videos",
+    "kind": "video",
+    "color": "#6c3a62",
+    "shelves": [
+      {
+        "id": "videos-science",
+        "name": "Science"
+      },
+      {
+        "id": "videos-technology",
+        "name": "Technology"
+      },
+      {
+        "id": "videos-culture",
+        "name": "Culture"
+      }
+    ]
+  },
+  {
+    "id": "podcasts",
+    "name": "Podcasts",
+    "kind": "podcast",
+    "color": "#b07d22",
+    "shelves": [
+      {
+        "id": "podcasts-science",
+        "name": "Science"
+      },
+      {
+        "id": "podcasts-technology",
+        "name": "Technology"
+      },
+      {
+        "id": "podcasts-culture",
+        "name": "Culture"
+      }
+    ]
+  },
+  {
+    "id": "repos",
+    "name": "GitHub repos",
+    "kind": "repo",
+    "color": "#2d6a4a",
+    "shelves": [
+      {
+        "id": "repos-science",
+        "name": "Science"
+      },
+      {
+        "id": "repos-technology",
+        "name": "Technology"
+      },
+      {
+        "id": "repos-culture",
+        "name": "Culture"
+      }
+    ]
+  }
+]

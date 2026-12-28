@@ -1,27 +1,27 @@
-# Personal library
+# sw's hideout
 
-A website that shows what I have been reading as a 3D library room, with a fire going. There is a bookcase each for books, articles, videos, podcasts and GitHub repos. Click a bookcase to walk up to it, swipe sideways for the next one, and click something to open it.
+My website. Anyone can read the landing page and the writings I publish. After signing in I also get my drafts, a projects page and my personal library, a 3D room with a fire going and a bookcase each for books, articles, videos, podcasts and GitHub repos.
 
 ## Run it
 
+It needs a Postgres database. Copy `.env.example` to `.env.local` and fill it in, then:
+
 ```bash
 npm install
+npm run setup
 npm run dev
 ```
 
-`npm test` runs the tests. `npm run build` checks the data and writes the site to `dist/`.
+`npm run setup` makes the tables, and can be run again safely. `npm test` runs the tests and needs no database. On your own computer, pictures are kept in `.images`.
 
-## Fill the shelves
+## Use it
 
-Everything comes from [`content/library.json`](content/library.json). It holds sample items for now. Remove `"sample": true` once they are replaced, and the "Sample items" label goes away.
+- **Write:** New writing opens an empty page. Markdown takes shape as you type, `/` lists what can be added, and pictures can be pasted or dropped in. It saves by itself and stays a draft until you publish it.
+- **Bring in a markdown file:** pick the `.md` file and its pictures together. Obsidian's `![[picture.png]]` works.
+- **Projects:** only you see them. Make a private link on a project to show that one to someone, and stop it when you like.
+- **Library:** it shows sample items, kept in the `library_items` table. There is no page for adding items yet.
 
-- The room has space for 5 racks with 3 shelves each. Racks fill it in order, nearest the fire first. A rack's `kind` is `book`, `article`, `video`, `podcast` or `repo`, and decides what its items look like.
-- An item has an `id` (its web address, as in `/#song-exploder`), a `shelf`, a `title`, `by` (author, channel, show or owner), `addedAt`, a `summary`, `points` and `tags`. A `url`, `minutes` and `note` are optional.
-- Items that share a tag link to each other.
-- Longer books are thicker, going by their `minutes`.
-- Plain unlabelled things fill the gaps and give way as items are added.
-
-The site is public, so anything in this file is public too.
+This repository is public. Writings, projects, library items and pictures live in the database and the picture store, never in here.
 
 ## Change the room
 
@@ -29,8 +29,12 @@ The furniture, walls and light are calculated ahead of time by [`scripts/build_r
 
 ## Deploy
 
-Import the repository in Vercel. It recognises Vite by itself: build command `npm run build`, output folder `dist`. Add the domain under the Vercel project's Settings, Domains.
+1. Import the repository in Vercel. It recognises Next.js by itself.
+2. In the project's Storage tab, add a Neon database and a Blob store with **private** access. Vercel fills in their settings.
+3. On GitHub, under Settings, Developer settings, OAuth Apps, register an app. Its callback address is the site's address followed by `/auth/callback`.
+4. In Vercel, add the other settings listed in `.env.example`, then deploy again. Every deploy brings the tables up to date.
+5. Add the domain under the Vercel project's Settings, Domains, then change the callback address on GitHub to match.
 
 ## Working on it
 
-Conventions are in [AGENTS.md](AGENTS.md), what this version is for in [requirements/library-room.md](requirements/library-room.md), and why it is built this way in [spec](spec/).
+Conventions are in [AGENTS.md](AGENTS.md), what the site is for in [requirements](requirements/), and why it is built this way in [spec](spec/).

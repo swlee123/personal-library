@@ -1,16 +1,17 @@
 import { BufferGeometry, Mesh, SRGBColorSpace, RepeatWrapping, TextureLoader, type Texture } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import bookLightUrl from '../assets/room/book_light.webp'
-import daylightUrl from '../assets/room/daylight.webp'
-import fabricUrl from '../assets/room/fabric.webp'
-import firelightUrl from '../assets/room/firelight.webp'
-import floorUrl from '../assets/room/floor.webp'
-import logEndUrl from '../assets/room/log_end.webp'
-import modelUrl from '../assets/room/room.glb?url'
-import paintingUrl from '../assets/room/painting.webp'
-import rugUrl from '../assets/room/rug.webp'
-import stoneUrl from '../assets/room/stone.webp'
-import woodUrl from '../assets/room/wood.webp'
+
+const bookLightUrl = new URL('../assets/room/book_light.webp', import.meta.url).href
+const daylightUrl = new URL('../assets/room/daylight.webp', import.meta.url).href
+const fabricUrl = new URL('../assets/room/fabric.webp', import.meta.url).href
+const firelightUrl = new URL('../assets/room/firelight.webp', import.meta.url).href
+const floorUrl = new URL('../assets/room/floor.webp', import.meta.url).href
+const logEndUrl = new URL('../assets/room/log_end.webp', import.meta.url).href
+const modelUrl = new URL('../assets/room/room.glb', import.meta.url).href
+const paintingUrl = new URL('../assets/room/painting.webp', import.meta.url).href
+const rugUrl = new URL('../assets/room/rug.webp', import.meta.url).href
+const stoneUrl = new URL('../assets/room/stone.webp', import.meta.url).href
+const woodUrl = new URL('../assets/room/wood.webp', import.meta.url).href
 
 export interface RoomAssets {
   /** Parts of the room by surface, such as wood or stone. */

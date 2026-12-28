@@ -17,6 +17,7 @@ npm run dev
 ## Use it
 
 - **Write:** New writing opens an empty page. Markdown takes shape as you type, `/` lists what can be added, and pictures can be pasted or dropped in. It saves by itself and stays a draft until you publish it.
+- **Manage:** Writings lists your drafts, published and archived pieces. Archiving takes one off the site and keeps it. Publishing it again brings back the same address and date.
 - **Bring in a markdown file:** pick the `.md` file and its pictures together. Obsidian's `![[picture.png]]` works.
 - **Projects:** only you see them. Make a private link on a project to show that one to someone, and stop it when you like.
 - **Library:** it shows sample items, kept in the `library_items` table. There is no page for adding items yet.

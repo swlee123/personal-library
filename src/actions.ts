@@ -23,13 +23,13 @@ export async function publishWriting(id: string) {
   return writings.publishWriting(id)
 }
 
-export async function unpublishWriting(id: string) {
-  await writings.unpublishWriting(id)
+export async function archiveWriting(id: string) {
+  await writings.archiveWriting(id)
 }
 
 export async function deleteWriting(id: string) {
   await writings.deleteWriting(id)
-  redirect('/')
+  redirect('/write')
 }
 
 export async function newProject() {

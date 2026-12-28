@@ -37,14 +37,14 @@ test('a visitor is refused every private read and every change', async () => {
   const project = await projects.createProject()
   const file = new File(['x'], 'x.png', { type: 'image/png' })
   const attempts = [
-    writings.drafts, writings.subjects, writings.createWriting, () => writings.writingById(writing), () => writings.saveWriting(writing, { title: 'a', subject: '', body: 'b' }),
-    () => writings.publishWriting(writing), () => writings.unpublishWriting(writing), () => writings.deleteWriting(writing),
+    writings.allWritings, writings.subjects, writings.createWriting, () => writings.writingById(writing), () => writings.saveWriting(writing, { title: 'a', subject: '', body: 'b' }),
+    () => writings.publishWriting(writing), () => writings.archiveWriting(writing), () => writings.deleteWriting(writing),
     projects.allProjects, projects.createProject, () => projects.projectById(project), () => projects.saveProject(project, text),
     () => projects.shareProject(project), () => projects.stopSharingProject(project), () => projects.deleteProject(project),
     () => images.saveImage(file), libraryItems,
   ]
   for (const attempt of attempts) await expect(asVisitor<unknown>(attempt)).rejects.toThrow('refused')
-  expect(await writings.writingById(writing)).toMatchObject({ title: '', publishedAt: null })
+  expect(await writings.writingById(writing)).toMatchObject({ title: '', status: 'draft' })
   expect(await projects.projectById(project)).toMatchObject({ title: '', shareToken: null })
 })
 
@@ -55,13 +55,18 @@ describe('writings', () => {
     return id
   }
 
-  test('a draft is public only while it is published', async () => {
+  test('a writing is public only while it is published, and comes back as it was', async () => {
     const id = await write('First light', 'Hello')
     expect(await asVisitor(writings.publishedWritings)).toEqual([])
     const slug = await writings.publishWriting(id)
     expect(await asVisitor(() => writings.publishedWriting(slug))).toMatchObject({ title: 'First light', body: 'Hello' })
-    await writings.unpublishWriting(id)
+    await writings.archiveWriting(id)
     expect(await asVisitor(() => writings.publishedWriting(slug))).toBeUndefined()
+    expect(await asVisitor(writings.publishedWritings)).toEqual([])
+    const archived = await writings.writingById(id)
+    expect(archived).toMatchObject({ status: 'archived', body: 'Hello' })
+    expect(await writings.publishWriting(id)).toBe(slug)
+    expect(await writings.publishedWriting(slug)).toMatchObject({ publishedAt: archived!.publishedAt })
   })
 
   test('visitors see the subjects of published writings, the owner can reuse them all', async () => {
@@ -107,7 +112,7 @@ test('a picture is visible to visitors only while something they can read shows 
   expect(await seen()).toBeUndefined()
   await writings.publishWriting(writing)
   expect(await seen()).toMatchObject({ type: 'image/png' })
-  await writings.unpublishWriting(writing)
+  await writings.archiveWriting(writing)
   expect(await seen()).toBeUndefined()
 
   const project = await projects.createProject()

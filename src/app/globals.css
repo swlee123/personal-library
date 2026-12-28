@@ -76,3 +76,15 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .empty { color: var(--quiet); max-width: 30rem; }
 .shown-by { margin-top: 48px; color: var(--quiet); font-size: 17px; }
 .summary { font-size: 23px; line-height: 1.45; color: var(--quiet); margin: 12px 0 24px; }
+
+.shelf + .shelf { margin-top: 48px; }
+.shelf h2 { font-size: 26px; margin-bottom: 8px; }
+.shelf h2 span, .shelf p { color: var(--quiet); font-weight: 500; }
+.shelf ul { list-style: none; }
+.shelf li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 24px; padding: 12px 0; border-top: 1px solid var(--line); }
+.shelf li > a { font: 700 22px/1.3 var(--title); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.shelf li > a:hover { text-decoration: underline; }
+.shelf small { grid-row: 2; color: var(--quiet); font-size: 16px; }
+.shelf li div { grid-area: 1 / 2 / 3; display: flex; gap: 18px; }
+.shelf li div :is(a, button) { display: flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) { .shelf li div { grid-area: 3 / 1; } }

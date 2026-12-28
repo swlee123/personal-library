@@ -18,12 +18,12 @@ export function ProjectDesk({ id, text: start, shareToken }: Props) {
   const [origin, setOrigin] = useState('')
   useEffect(() => setOrigin(location.origin), [])
   const change = (part: Partial<ProjectText>) => setText((now) => ({ ...now, ...part }))
-  const { state, flush } = useAutosave({ ...text, url: isAddress(text.url) ? text.url : '' }, (t) => saveProject(id, t))
+  const { state, flush, leave, editor } = useAutosave({ ...text, url: isAddress(text.url) ? text.url : '' }, (t) => saveProject(id, t))
   const link = `${origin}/share/${token}`
 
   return (
     <Desk
-      back={{ href: '/projects', name: '‹ Projects' }} save={state}
+      back={{ href: '/projects', name: '‹ Projects' }} save={state} leave={leave} editor={editor}
       title={text.title} titlePlaceholder="Project name" onTitle={(title) => change({ title })}
       start={start.body} placeholder="Goals, progress, what is next. Type / for headings, lists and pictures." onBody={(body) => change({ body })}
       onDelete={() => deleteProject(id)}

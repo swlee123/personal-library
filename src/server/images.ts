@@ -30,7 +30,7 @@ export async function saveImage(file: File) {
 async function isVisible(id: string) {
   if (await isOwner()) return true
   const rows = await query(
-    `select 1 from writings where published_at is not null and position($1 in body) > 0
+    `select 1 from writings where status = 'published' and position($1 in body) > 0
      union all select 1 from projects where share_token is not null and position($1 in body) > 0 limit 1`,
     [`/images/${id}`],
   )

@@ -4,6 +4,7 @@ create table if not exists writings (
   subject text not null default '',
   body text not null default '',
   slug text unique,
+  status text not null default 'draft' check (status in ('draft', 'published', 'archived')),
   published_at timestamptz,
   updated_at timestamptz not null default now()
 );

@@ -14,6 +14,16 @@ flowchart LR
   owner --> library[3D library]
 ```
 
+## A writing's life
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draft
+  Draft --> Published: publish
+  Published --> Archived: archive
+  Archived --> Published: publish again
+```
+
 ## Where things are kept
 
 ```mermaid

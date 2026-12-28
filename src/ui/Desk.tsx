@@ -18,6 +18,8 @@ const isNote = (file: File) => /\.(md|markdown|txt)$/i.test(file.name)
 interface Props {
   back: { href: string; name: string }
   save: SaveState
+  leave: (href: string) => void
+  editor: RefObject<EditorHandle | null>
   title: string
   titlePlaceholder: string
   onTitle: (title: string) => void
@@ -31,8 +33,7 @@ interface Props {
 }
 
 /** One calm page to write on: a title, the text, and anything passed in between. */
-export function Desk({ back, save, title, titlePlaceholder, onTitle, start, placeholder, onBody, onDelete, actions, children }: Props) {
-  const editor = useRef<EditorHandle>(null)
+export function Desk({ back, save, leave, editor, title, titlePlaceholder, onTitle, start, placeholder, onBody, onDelete, actions, children }: Props) {
   const picker = useRef<HTMLInputElement>(null)
   const [dropping, setDropping] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -67,7 +68,7 @@ export function Desk({ back, save, title, titlePlaceholder, onTitle, start, plac
       }}
     >
       <header className="bar">
-        <Link href={back.href}>{back.name}</Link>
+        <Link href={back.href} onNavigate={(e) => { e.preventDefault(); leave(back.href) }}>{back.name}</Link>
         <nav><span className={`saving ${save}`} role="status">{SAVE_WORDS[save]}</span>{actions}</nav>
       </header>
       <main>
@@ -87,7 +88,7 @@ export function Desk({ back, save, title, titlePlaceholder, onTitle, start, plac
         </div>
         {notice && <p className="notice" role="alert">{notice}</p>}
         {children}
-        <Editor start={start} placeholder={placeholder} onChange={onBody} onProblem={setNotice} handle={editor as RefObject<EditorHandle | null>} />
+        <Editor start={start} placeholder={placeholder} onChange={onBody} onProblem={setNotice} handle={editor} />
       </main>
     </div>
   )

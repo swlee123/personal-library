@@ -1,20 +1,28 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, type RefObject } from 'react'
-import { MathUtils, Matrix4, PerspectiveCamera, Quaternion, Raycaster, Vector2, Vector3 } from 'three'
+import { MathUtils, PerspectiveCamera, Raycaster, Vector2 } from 'three'
+import type { PlacedShelf } from '../library'
 import type { View } from '../useView'
+import { glide, poseFrom, positionOf, type Pose } from './glide'
 import { lookAlong, ROOM_CENTRE, ROOM_FOV, roomCamera, SHELF_FOV, shelfCamera, shelfSlide } from './layout'
 import { shelfLight } from './lit'
-import { useStillness } from './motion'
+import { useStillness, WALK_SECONDS } from './motion'
 
-const { clamp, damp, degToRad } = MathUtils
-const UP = new Vector3(0, 1, 0)
+const { clamp, damp, degToRad, lerp } = MathUtils
 const FRONT_TURN = degToRad(45)
 const FRONT_LIFT = degToRad(35)
 const ROOM_EXPOSURE = 1.4
 /** Zooming in this far on a shelf walks up to it. */
 const WALK_UP_ZOOM = 2.2
-/** Leftover scrolling after a walk must not start the next one. */
-const SETTLE_MS = 900
+/** A slow frame must not skip part of the walk. */
+const LONGEST_STEP = 0.1
+
+/** Trails a little behind dragging and zooming, so they feel smooth. */
+function follow(pose: Pose, goal: Pose, dt: number): Pose {
+  const k = 1 - Math.exp(-3.4 * dt)
+  const near = (key: 'turn' | 'lift' | 'span' | 'fov' | 'exposure') => lerp(pose[key], goal[key], k)
+  return { target: pose.target.clone().lerp(goal.target, k), turn: near('turn'), lift: near('lift'), span: near('span'), fov: near('fov'), exposure: near('exposure') }
+}
 
 interface Props { view: View; slide: RefObject<number>; onPick: (id?: string) => void }
 
@@ -23,15 +31,15 @@ export function CameraRig({ view, slide, onPick }: Props) {
   const still = useStillness()
   const look = useRef({ turn: FRONT_TURN, lift: FRONT_LIFT, zoom: 1, slide: 0, centre: ROOM_CENTRE.clone() })
   const atShelf = useRef(false)
-  const started = useRef(false)
-  const settled = useRef(0)
+  const pose = useRef<Pose>(null)
+  const walk = useRef<{ from: Pose; seconds: number }>(null)
+  const lastShelf = useRef<PlacedShelf>(undefined)
 
   useEffect(() => {
     atShelf.current = !!view.shelf
     look.current.slide = 0
     look.current.zoom = 1
     look.current.centre.copy(ROOM_CENTRE)
-    settled.current = performance.now() + SETTLE_MS
   }, [view.shelf])
 
   useEffect(() => {
@@ -44,7 +52,8 @@ export function CameraRig({ view, slide, onPick }: Props) {
     const eye = new Raycaster()
     let leaving = 0
     const zoomBy = (factor: number, x: number, y: number) => {
-      if (performance.now() < settled.current) return
+      // Leftover scrolling during a walk must not start the next one.
+      if (walk.current) return
       if (atShelf.current) {
         leaving = factor < 1 ? leaving - Math.log(factor) : 0
         if (leaving > 0.2) {
@@ -114,35 +123,42 @@ export function CameraRig({ view, slide, onPick }: Props) {
     const cam = camera as PerspectiveCamera
     const aspect = size.width / size.height
     const l = look.current
-    // The first frame starts in place instead of flying in from nowhere.
-    const speed = still || !started.current ? 1000 : 3.4
-    started.current = true
-
     const limit = shelfSlide(aspect)
     l.slide = clamp(l.slide, -limit, limit)
     slide.current = damp(slide.current, l.slide, still ? 1000 : 8, dt)
 
-    let position: Vector3
-    let target = ROOM_CENTRE
-    let fov = ROOM_FOV
-    let exposure = ROOM_EXPOSURE
+    let goal: Pose
     if (view.shelf) {
-      ({ position, target } = shelfCamera(view.shelf, aspect, slide.current))
-      fov = SHELF_FOV
+      const { position, target } = shelfCamera(view.shelf, aspect, slide.current)
       // Like eyes getting used to a darker corner.
-      exposure = clamp(1.15 / shelfLight(view.shelf.rackIndex, view.shelf.shelfIndex).brightness, 1.2, 3)
+      goal = poseFrom(position, target, SHELF_FOV, clamp(1.15 / shelfLight(view.shelf.rackIndex, view.shelf.shelfIndex).brightness, 1.2, 3))
     } else {
-      position = roomCamera(aspect, l.turn, l.lift, l.zoom).add(l.centre).sub(ROOM_CENTRE)
-      target = l.centre
+      goal = poseFrom(roomCamera(aspect, l.turn, l.lift, l.zoom).add(l.centre).sub(ROOM_CENTRE), l.centre, ROOM_FOV, ROOM_EXPOSURE)
     }
-    const turn = new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(position, target, UP))
-    const k = 1 - Math.exp(-speed * dt)
-    cam.position.lerp(position, k)
-    cam.quaternion.slerp(turn, k)
-    cam.fov = damp(cam.fov, fov, speed, dt)
-    cam.near = clamp(cam.position.distanceTo(target) * 0.1, 0.05, 2)
+
+    if (lastShelf.current !== view.shelf) {
+      lastShelf.current = view.shelf
+      walk.current = pose.current && { from: pose.current, seconds: 0 }
+    }
+    if (still || !pose.current) {
+      pose.current = goal
+      walk.current = null
+    } else if (walk.current) {
+      walk.current.seconds += Math.min(dt, LONGEST_STEP)
+      const t = walk.current.seconds / WALK_SECONDS
+      pose.current = glide(walk.current.from, goal, t)
+      if (t >= 1) walk.current = null
+    } else {
+      pose.current = follow(pose.current, goal, dt)
+    }
+
+    const now = pose.current
+    cam.position.copy(positionOf(now))
+    cam.lookAt(now.target)
+    cam.fov = now.fov
+    cam.near = clamp(cam.position.distanceTo(now.target) * 0.1, 0.05, 2)
     cam.updateProjectionMatrix()
-    gl.toneMappingExposure = damp(gl.toneMappingExposure, exposure, speed, dt)
+    gl.toneMappingExposure = now.exposure
   })
   return null
 }

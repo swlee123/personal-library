@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { allShelves, library, itemById, itemsOn, shelfById, type PlacedShelf } from './library'
+import { WALK_SECONDS } from './scene/motion'
 import { Catalogue } from './ui/Catalogue'
 import { OpenItem } from './ui/OpenItem'
 import { useView } from './useView'
@@ -68,7 +69,7 @@ export function App() {
     lastShelf.current = shelf?.id
     setOpened(undefined)
     if (!item || (canDraw3D && !ready)) return
-    const timer = setTimeout(() => setOpened(item.id), still || !canDraw3D ? 0 : walked ? 1500 : 1050)
+    const timer = setTimeout(() => setOpened(item.id), still || !canDraw3D ? 0 : walked ? WALK_SECONDS * 1000 + 100 : 1050)
     return () => clearTimeout(timer)
   }, [item, shelf, ready, still, canDraw3D])
 

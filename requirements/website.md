@@ -10,7 +10,7 @@ author: sw
 sw wants one place on their own domain to document and write about practically everything, next to a library and a list of projects that are not for everyone.
 
 ## Desired outcome (working backwards)
-A visitor opens the site and finds a clean page with sw's writings in a drop-down. sw signs in, writes a post as easily as in Obsidian, publishes it, and finds the library and projects waiting. When someone asks about a project, sw sends them a link to that one.
+A visitor opens the site and finds one sentence about sw and a plain list of writings. sw signs in, writes a post as easily as in Obsidian, publishes it, and finds the library and projects waiting. When someone asks about a project, sw sends them a link to that one.
 
 ## Success criteria
 - A post goes from an empty page to published without touching code or seeing raw markdown.
@@ -19,7 +19,7 @@ A visitor opens the site and finds a clean page with sw's writings in a drop-dow
 - It runs at no monthly cost at a personal blog's size.
 
 ## Requirements
-- A simple landing page with a drop-down of published writings.
+- A simple landing page: one sentence with a drop-down of subjects in it, and a plain list of published writings below, newest first. Picking a subject filters the list. A writing's subject is optional.
 - One writing page where markdown takes shape as it is typed. It saves by itself. Pictures are pasted, dropped or picked.
 - Markdown files can be brought in, together with their pictures.
 - Writings, projects and pictures are kept in a simple database and picture store.

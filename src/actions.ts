@@ -15,8 +15,8 @@ export async function newWriting() {
   redirect(`/write/${await writings.createWriting()}`)
 }
 
-export async function saveWriting(id: string, title: string, body: string) {
-  await writings.saveWriting(id, title, body)
+export async function saveWriting(id: string, text: writings.WritingText) {
+  await writings.saveWriting(id, text)
 }
 
 export async function publishWriting(id: string) {

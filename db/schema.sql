@@ -1,6 +1,7 @@
 create table if not exists writings (
   id uuid primary key default gen_random_uuid(),
   title text not null default '',
+  subject text not null default '',
   body text not null default '',
   slug text unique,
   published_at timestamptz,

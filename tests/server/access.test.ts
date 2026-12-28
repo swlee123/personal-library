@@ -37,7 +37,7 @@ test('a visitor is refused every private read and every change', async () => {
   const project = await projects.createProject()
   const file = new File(['x'], 'x.png', { type: 'image/png' })
   const attempts = [
-    writings.drafts, writings.createWriting, () => writings.writingById(writing), () => writings.saveWriting(writing, 'a', 'b'),
+    writings.drafts, writings.subjects, writings.createWriting, () => writings.writingById(writing), () => writings.saveWriting(writing, { title: 'a', subject: '', body: 'b' }),
     () => writings.publishWriting(writing), () => writings.unpublishWriting(writing), () => writings.deleteWriting(writing),
     projects.allProjects, projects.createProject, () => projects.projectById(project), () => projects.saveProject(project, text),
     () => projects.shareProject(project), () => projects.stopSharingProject(project), () => projects.deleteProject(project),
@@ -49,9 +49,9 @@ test('a visitor is refused every private read and every change', async () => {
 })
 
 describe('writings', () => {
-  const write = async (title: string, body = '') => {
+  const write = async (title: string, body = '', subject = '') => {
     const id = await writings.createWriting()
-    await writings.saveWriting(id, title, body)
+    await writings.saveWriting(id, { title, subject, body })
     return id
   }
 
@@ -64,11 +64,18 @@ describe('writings', () => {
     expect(await asVisitor(() => writings.publishedWriting(slug))).toBeUndefined()
   })
 
+  test('visitors see the subjects of published writings, the owner can reuse them all', async () => {
+    await writings.publishWriting(await write('Bread', '', ' food '))
+    await write('Secret', '', 'plans')
+    expect(await asVisitor(writings.publishedWritings)).toMatchObject([{ title: 'Bread', subject: 'food' }])
+    expect(await writings.subjects()).toEqual(['food', 'plans'])
+  })
+
   test('addresses are unique, readable in any script, and survive a new title', async () => {
     const id = await write('我的笔记')
     expect(await writings.publishWriting(id)).toBe('我的笔记')
     expect(await writings.publishWriting(await write('我的笔记'))).toBe('我的笔记-2')
-    await writings.saveWriting(id, 'Renamed', '')
+    await writings.saveWriting(id, { title: 'Renamed', subject: '', body: '' })
     expect(await writings.publishWriting(id)).toBe('我的笔记')
   })
 })
@@ -96,7 +103,7 @@ test('a picture is visible to visitors only while something they can read shows 
   expect(await seen()).toBeUndefined()
 
   const writing = await writings.createWriting()
-  await writings.saveWriting(writing, 'With picture', `![](/images/${image})`)
+  await writings.saveWriting(writing, { title: 'With picture', subject: '', body: `![](/images/${image})` })
   expect(await seen()).toBeUndefined()
   await writings.publishWriting(writing)
   expect(await seen()).toMatchObject({ type: 'image/png' })

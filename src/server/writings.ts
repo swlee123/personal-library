@@ -3,13 +3,14 @@ import { slugify } from '../slug'
 import { isId, query } from './db'
 import { ownerOnly, requireOwner } from './session'
 
-export interface WritingLink { slug: string; title: string; publishedAt: Date }
-export interface Writing { id: string; title: string; body: string; slug: string | null; publishedAt: Date | null }
+export interface WritingText { title: string; subject: string; body: string }
+export interface WritingLink { slug: string; title: string; subject: string; publishedAt: Date }
+export interface Writing extends WritingText { id: string; slug: string | null; publishedAt: Date | null }
 
-const FIELDS = 'id, title, body, slug, published_at as "publishedAt"'
+const FIELDS = 'id, title, subject, body, slug, published_at as "publishedAt"'
 
 export const publishedWritings = () =>
-  query<WritingLink>(`select slug, title, published_at as "publishedAt" from writings where published_at is not null order by published_at desc`)
+  query<WritingLink>(`select slug, title, subject, published_at as "publishedAt" from writings where published_at is not null order by published_at desc`)
 
 export async function publishedWriting(slug: string) {
   const [writing] = await query<Writing>(`select ${FIELDS} from writings where slug = $1 and published_at is not null`, [slug])
@@ -19,6 +20,13 @@ export async function publishedWriting(slug: string) {
 export async function drafts() {
   await ownerOnly()
   return query<{ id: string; title: string }>('select id, title from writings where published_at is null order by updated_at desc')
+}
+
+/** Every subject used so far, to pick from while writing. */
+export async function subjects() {
+  await ownerOnly()
+  const rows = await query<{ subject: string }>(`select distinct subject from writings where subject <> '' order by subject`)
+  return rows.map((row) => row.subject)
 }
 
 export async function writingById(id: string) {
@@ -34,9 +42,9 @@ export async function createWriting() {
   return id
 }
 
-export async function saveWriting(id: string, title: string, body: string) {
+export async function saveWriting(id: string, { title, subject, body }: WritingText) {
   await ownerOnly()
-  await query('update writings set title = $2, body = $3, updated_at = now() where id = $1', [id, title.trim(), body])
+  await query('update writings set title = $2, subject = $3, body = $4, updated_at = now() where id = $1', [id, title.trim(), subject.trim(), body])
 }
 
 /** The address is chosen the first time and then kept, so shared links go on working. */
